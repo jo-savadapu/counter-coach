@@ -1,0 +1,57 @@
+- !<AssetImportMetadata/51293edc-a58a-41b1-8d2f-ca9caeb3a300>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> de6d0ac9-33ed-48a1-9575-66632f28450b
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> de6d0ac9-33ed-48a1-9575-66632f28450b
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> df8edfa7-b6f8-4c60-810e-5e4a9ea98443
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/df8edfa7-b6f8-4c60-810e-5e4a9ea98443>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 5157be51-a7de-4116-bb8c-fc62f30f7eb9
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    camera: false
+    coachPivot: false
+    roots: false
+    settleFrames: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - camera: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      roots: !<reference.SceneObject[]>
+        []
+      coachPivot: !<Vec3> {x: 0.000000, y: -17.400000, z: -82.000000}
+      settleFrames: !<float> 3.000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject camera {"hint":"Camera Object (device-tracked)"}'
+    - '// @input SceneObject[] roots = {} {"hint":"Scene-root siblings moved rigidly: GhostOutlineRoot, CoachCluster, PreviewKitchen_StandIn"}'
+    - '// @input vec3 coachPivot = {0,-17.4,-82} {"hint":"Authored coach-cluster centre in world space (nominal camera at origin)"}'
+    - '// @input float settleFrames = 3 {"hint":"UpdateEvents to wait so device tracking has set the camera pose"}'

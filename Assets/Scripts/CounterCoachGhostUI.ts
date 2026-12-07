@@ -37,7 +37,7 @@ import {
 } from "./UIKitHelpers"
 
 // ---------- Fixed geometry (cm) ----------
-const OUTER_W = 44.5
+const OUTER_W = 45.4 // design pass 2: 8.5 + 1.2 + 26 + 1.2 + 8.5
 const OUTER_H = 19
 const CARD_W = 26
 const CARD_H = 10
@@ -55,7 +55,7 @@ const DEF_DASH_GAP = 0.45
 const DEF_DASH_THICK = 0.14
 const DEF_FADE = 0.3
 const DEF_TITLE_SIZE = 50 // Silkscreen Bold: cap ~0.8 cm; 25 chars x 0.9 cm = 22.5 cm <= 24 cm usable
-const DEF_SUB_SIZE = 63 // Pixelify: cap ~1.1 cm; 33 chars x 0.72 cm = 23.8 cm <= 24 cm usable
+const DEF_SUB_SIZE = 60 // Pixelify SemiBold: cap ~0.9 cm; 33 chars x 0.0117 x 60 = 23.2 cm <= 24 cm usable
 const CARD_PAD_X = 1 // per side -> usable text width CARD_W - 2 = 24 cm
 const TITLE_BOX_H = 1.7 // ~1.25 em line at size 50
 const SUB_BOX_H = 2.1 // ~1.25 em line at size 63
@@ -102,7 +102,7 @@ export class CounterCoachGhostUI extends BaseScriptComponent {
   @input
   @widget(new ColorWidget())
   @hint("Dash color while hovered")
-  hoverColor: vec4 = new vec4(0.98, 0.98, 0.98, 1)
+  hoverColor: vec4 = new vec4(1, 1, 1, 1)
 
   @input
   @widget(new ColorWidget())
@@ -112,7 +112,7 @@ export class CounterCoachGhostUI extends BaseScriptComponent {
   @input
   @widget(new ColorWidget())
   @hint("Sub prompt text color")
-  textColor: vec4 = new vec4(0.98, 0.98, 0.98, 1)
+  textColor: vec4 = new vec4(1, 1, 1, 1)
 
   @input
   @hint("Dash length (cm)")
@@ -192,9 +192,9 @@ export class CounterCoachGhostUI extends BaseScriptComponent {
     this.prompt = strOr(this.prompt, "PINCH TO PLACE YOUR COACH")
     this.subPrompt = strOr(this.subPrompt, "Look at your counter, then pinch.")
     this.outlineColor = colorOr(this.outlineColor, new vec4(0.847, 0.847, 0.871, 0.7))
-    this.hoverColor = colorOr(this.hoverColor, new vec4(0.98, 0.98, 0.98, 1))
+    this.hoverColor = colorOr(this.hoverColor, new vec4(1, 1, 1, 1))
     this.accentColor = colorOr(this.accentColor, new vec4(1, 0.624, 0.11, 1))
-    this.textColor = colorOr(this.textColor, new vec4(0.98, 0.98, 0.98, 1))
+    this.textColor = colorOr(this.textColor, new vec4(1, 1, 1, 1))
     this.dashLengthCm = numOr(this.dashLengthCm, DEF_DASH_LEN)
     this.dashGapCm = numOr(this.dashGapCm, DEF_DASH_GAP)
     this.dashThicknessCm = numOr(this.dashThicknessCm, DEF_DASH_THICK)

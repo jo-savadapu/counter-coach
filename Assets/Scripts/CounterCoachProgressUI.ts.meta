@@ -37,13 +37,11 @@
     fontNumber: false
     fontTitle: false
     heartColor: false
-    numberTextSize: false
     outlineColor: false
     padding: false
     popScale: false
     startVisible: false
     title: false
-    titleTextSize: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -61,8 +59,6 @@
       dimTextColor: !<Vec4> {x: 0.980000, y: 0.980000, z: 0.980000, w: 0.550000}
       heartColor: !<Vec4> {x: 1.000000, y: 0.310000, z: 0.353000, w: 1.000000}
       popScale: !<float> 0.000000
-      titleTextSize: !<float> 0.000000
-      numberTextSize: !<float> 0.000000
       blockHeight: !<float> 0.000000
       blockGap: !<float> 0.000000
       padding: !<float> 0.000000
@@ -76,12 +72,10 @@
     - '// @input bool startVisible = true {"hint":"Show the panel when the lens starts"}'
     - '// @input vec4 doneColor = {0.773,0.878,0.388,1} {"hint":"Fill of completed step blocks", "widget":"color"}'
     - '// @input vec4 currentColor = {1,0.624,0.11,1} {"hint":"Fill of the current step block and the STEP label", "widget":"color"}'
-    - '// @input vec4 outlineColor = {0.98,0.98,0.98,1} {"hint":"Border of not-yet-reached step blocks", "widget":"color"}'
-    - '// @input vec4 dimTextColor = {0.98,0.98,0.98,0.55} {"hint":"Secondary text color (the DONE counter)", "widget":"color"}'
+    - '// @input vec4 outlineColor = {1,1,1,1} {"hint":"Border of not-yet-reached step blocks", "widget":"color"}'
+    - '// @input vec4 dimTextColor = {1,1,1,0.85} {"hint":"Secondary text color (the DONE counter)", "widget":"color"}'
     - '// @input vec4 heartColor = {1,0.31,0.353,1} {"hint":"Heart glyph color", "widget":"color"}'
     - '// @input float popScale {"hint":"Peak scale of the pop when a block becomes done"}'
-    - '// @input float titleTextSize {"hint":"Title text size (font size, not cm; 44 ~ 0.7 cm caps)"}'
-    - '// @input float numberTextSize {"hint":"STEP / DONE text size (font size, not cm; 34 ~ 0.75 cm caps)"}'
     - '// @input float blockHeight {"hint":"Block height in cm"}'
     - '// @input float blockGap {"hint":"Gap between blocks in cm"}'
     - '// @input float padding {"hint":"Inner padding in cm"}'

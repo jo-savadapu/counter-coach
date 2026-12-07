@@ -5,7 +5,7 @@
  */
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {
-  advanceStep, check, enabledInHierarchy, log, main, makeIK, nextFrame, objUnder, pinch,
+  advanceStep, check, enabledInHierarchy, log, main, makeIK, nextFrame, norm, objUnder, pinch,
   placeCoach, printIkReport, sleep, waitFor,
 } from "./CounterCoachLeafHelpers"
 
@@ -32,7 +32,7 @@ export class CC4EarlyAdvanceScenario extends Scenario {
     check(m.getTimerRemaining() > 27 && m.getTimerRemaining() <= 30, `step 3 timer starts at ${m.getTimerRemaining().toFixed(2)} (expected ~30)`)
     await sleep(300)
     const status = (objUnder("StoveTimerRoot", "Status").getComponent("Component.Text") as Text).text
-    check(status === "EGGS SETTING", `step 3 status "${status}"`)
+    check(norm(status) === "EGGS SETTING", `step 3 status "${norm(status)}"`)
 
     // Early pinch on step 3 (timed -> untimed): timer must fade out
     await sleep(500)

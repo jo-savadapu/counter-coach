@@ -6,7 +6,7 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {
   STEP_TEXTS, TOTAL_STEPS, advanceStep, check, expectedStates, log, main, makeIK, placeCoach,
-  printIkReport, renderedBlockStates, textUnder, todoOutlineIssues,
+  norm, printIkReport, renderedBlockStates, textUnder, todoOutlineIssues,
 } from "./CounterCoachLeafHelpers"
 
 @component
@@ -27,9 +27,12 @@ export class CC2StepsProgressScenario extends Scenario {
       const rendered = renderedBlockStates().join(",")
       const want = expectedStates(step).join(",")
       const footer = textUnder("ProgressBarRoot", "StepLabel").text
-      log(`step ${step}: label="${label}" shownLabel="${shownLabel}" footer="${footer}" text="${shownText}" hookStates=[${hook}] renderedStates=[${rendered}]`)
+      log(`step ${step}: label="${label}" shownLabel="${shownLabel}" footer="${footer}" text="${norm(shownText)}" hookStates=[${hook}] renderedStates=[${rendered}]`)
       check(shownLabel.toUpperCase().includes(`STEP ${step} OF ${TOTAL_STEPS}`), `step label "${shownLabel}"`)
-      check(shownText === STEP_TEXTS[step - 1], `step text "${shownText}"`)
+      // Shown text carries display-only line breaks; compare content. getStepText() keeps the original.
+      check(norm(shownText) === STEP_TEXTS[step - 1], `shown step text "${norm(shownText)}"`)
+      check(m.getStepText() === STEP_TEXTS[step - 1], `getStepText() "${m.getStepText()}"`)
+      check(norm(footer) === `${step}/${TOTAL_STEPS}`, `progress footer "${footer}" (expected "${step}/${TOTAL_STEPS}")`)
       check(hook === want, `hook progress [${hook}] != [${want}]`)
       check(rendered === want, `rendered progress [${rendered}] != [${want}]`)
       check(m.isProgressVisible(), "progress bar hidden")

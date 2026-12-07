@@ -198,6 +198,7 @@
     []
   Components:
     - !<own> f4586d95-d320-46a6-b4bd-f46c8b7ebb27
+    - !<own> dd0d171b-49f2-488e-b30b-d30070e16587
 - !<ScriptComponent/0dd90114-e2bc-430a-8c9c-bf8b87b7bb85>
   PrefabRemaps:
     []
@@ -421,7 +422,7 @@
       statsSize: !<float> 0.000000
       hintSize: !<float> 0.000000
       fontTitle: !<reference.Font> 50aa5ad2-99e9-49f7-b781-dd8473272ebf
-      fontBody: !<reference.Font> dc98add8-8d08-49b1-8e35-1788f02eb4a2
+      fontBody: !<reference.Font> e867a468-53ce-43ba-b086-7c0f0b89bb8a
       fontNumbers: !<reference.Font> 5b618df0-6d77-4e33-a1c4-9b65fd0d6f0a
       fontHint: !<reference.Font> 50aa5ad2-99e9-49f7-b781-dd8473272ebf
   ScriptTypes:
@@ -638,7 +639,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: -18.000000, y: 4.250000, z: 0.000000}
+    Position: {x: -18.450001, y: 3.000000, z: 0.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -683,7 +684,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: -16.299999, z: -76.000000}
+    Position: {x: 0.000000, y: -17.400000, z: -82.000000}
     Rotation: {x: -12.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -766,10 +767,10 @@
       leadLineGap: !<float> 0.000000
       hoverScale: !<float> 0.000000
       hoverBrighten: !<float> 0.000000
-      fontStepText: !<reference.Font> dc98add8-8d08-49b1-8e35-1788f02eb4a2
+      fontStepText: !<reference.Font> e867a468-53ce-43ba-b086-7c0f0b89bb8a
       fontNumber: !<reference.Font> 5b618df0-6d77-4e33-a1c4-9b65fd0d6f0a
       fontHint: !<reference.Font> 50aa5ad2-99e9-49f7-b781-dd8473272ebf
-      fontTag: !<reference.Font> fc2629c0-76ab-40b9-b6a6-371506be964d
+      fontTag: !<reference.Font> 50aa5ad2-99e9-49f7-b781-dd8473272ebf
   ScriptTypes:
     "":
       {}
@@ -903,7 +904,7 @@
       subSize: !<float> 0.000000
       leadLineCm: !<float> 0.000000
       fontTitle: !<reference.Font> 50aa5ad2-99e9-49f7-b781-dd8473272ebf
-      fontSub: !<reference.Font> dc98add8-8d08-49b1-8e35-1788f02eb4a2
+      fontSub: !<reference.Font> e867a468-53ce-43ba-b086-7c0f0b89bb8a
   ScriptTypes:
     "":
       {}
@@ -925,10 +926,6 @@
     pulseScale: true
     pulsePeriodSec: true
     dialCell: true
-    titleSize: true
-    readoutSize: true
-    readoutDoneSize: true
-    statusSize: true
     titleText: true
   ScriptTypesDefault:
     {}
@@ -945,14 +942,10 @@
       pulseScale: !<float> 0.000000
       pulsePeriodSec: !<float> 0.000000
       dialCell: !<float> 0.000000
-      titleSize: !<float> 0.000000
-      readoutSize: !<float> 0.000000
-      readoutDoneSize: !<float> 0.000000
-      statusSize: !<float> 0.000000
       titleText: STOVE TIMER
       fontTitle: !<reference.Font> 50aa5ad2-99e9-49f7-b781-dd8473272ebf
       fontReadout: !<reference.Font> 5b618df0-6d77-4e33-a1c4-9b65fd0d6f0a
-      fontStatus: !<reference.Font> fc2629c0-76ab-40b9-b6a6-371506be964d
+      fontStatus: !<reference.Font> 50aa5ad2-99e9-49f7-b781-dd8473272ebf
   ScriptTypes:
     "":
       {}
@@ -1099,7 +1092,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: -50.000000, z: -70.000000}
+    Position: {x: 0.000000, y: -46.000000, z: -82.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -1124,9 +1117,9 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: -140.000000, z: -70.000000}
+    Position: {x: 0.000000, y: -136.000000, z: -82.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    Scale: {x: 0.750000, y: 1.000000, z: 0.666700}
     HasSegmentScaleCompensation: false
   Children:
     - !<own> b61344e5-445b-446f-9b36-93d04a15b3ee
@@ -1155,7 +1148,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 18.000000, y: 1.500000, z: 0.000000}
+    Position: {x: 18.450001, y: 0.500000, z: 0.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -1215,9 +1208,9 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: -48.000000, z: -70.000000}
+    Position: {x: 0.000000, y: -44.000000, z: -82.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    Scale: {x: 0.577800, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
     - !<own> a0f7e5c3-3786-4207-89dd-3e7d013f88d0
@@ -1230,7 +1223,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Position: {x: 0.000000, y: 3.000000, z: -10.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -1240,6 +1233,29 @@
     - !<own> d81a7abc-4a06-4c40-8075-8aecae331d9f
   Components:
     []
+- !<ScriptComponent/dd0d171b-49f2-488e-b30b-d30070e16587>
+  PrefabRemaps:
+    []
+  Name: CounterCoachStartAnchor
+  Enabled: true
+  ScriptAsset: !<reference> de6d0ac9-33ed-48a1-9575-66632f28450b
+  ScriptInputsDefault:
+    coachPivot: true
+    settleFrames: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      camera: !<reference.SceneObject> 00000000-0000-0065-0000-000000000064
+      roots: !<reference.SceneObject[]>
+        - !<reference> 7b3bbc57-7c23-4272-a4d5-35a99b98a2ac
+        - !<reference> f5ce52a6-e259-408f-80de-d4219d323439
+        - !<reference> d8682fbd-d137-48fc-9128-dbac7b01eb6f
+      coachPivot: !<Vec3> {x: 0.000000, y: -17.400000, z: -82.000000}
+      settleFrames: !<float> 3.000000
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/e3a500df-30d2-4246-9ef8-04159f2d305f>
   PrefabRemaps:
     []
@@ -1269,8 +1285,6 @@
     dimTextColor: true
     heartColor: true
     popScale: true
-    titleTextSize: true
-    numberTextSize: true
     blockHeight: true
     blockGap: true
     padding: true
@@ -1286,8 +1300,6 @@
       dimTextColor: !<Vec4> {x: 0.980000, y: 0.980000, z: 0.980000, w: 0.550000}
       heartColor: !<Vec4> {x: 1.000000, y: 0.310000, z: 0.353000, w: 1.000000}
       popScale: !<float> 0.000000
-      titleTextSize: !<float> 0.000000
-      numberTextSize: !<float> 0.000000
       blockHeight: !<float> 0.000000
       blockGap: !<float> 0.000000
       padding: !<float> 0.000000
@@ -1340,7 +1352,7 @@
   Enabled: false
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: -16.299999, z: -76.000000}
+    Position: {x: 0.000000, y: -17.400000, z: -82.000000}
     Rotation: {x: -12.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false

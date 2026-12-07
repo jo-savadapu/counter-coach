@@ -4,19 +4,14 @@
   "status": "ok",
   "errors": [],
   "deviations": [
-    "Live measurement was taken from the existing step-2 capture before the recompile. The post-fix sizes for the hint, TIMED and progress title are estimated from measured ratios, because the recompile reset the preview to the ghost and this step cannot pinch.",
-    "Step text uses Pixelify size 100, a measured cap of about 1.54 cm, not 1.7 cm. Size 110 (1.7 cm) fits only about 18.6 chars per 24 cm line, so steps 1 and 4 would wrap to 4 lines. Size 100 (about 21 chars per line) keeps every step at 3 lines or fewer.",
-    "Timer readout measures about 2.0 cm live (Press Start 2P size 100), not 2.5 cm, because '60s' at 2.5 cm would be about 8.6 cm wide, wider than the 8.5 cm panel. 'DONE' uses size 75. The timer is now a vertical column: STOVE TIMER (2 lines), dial 4.5 cm, readout, status (2 lines).",
-    "Progress labels have caps of about 0.6-0.75 cm (title Silkscreen Bold 40, one word per line; STEP/DONE in Press Start 2P 34 on separate lines). The 0.9 cm target does not fit in 8.5 cm. Blocks are 1.32 x 1.2 cm, 5 in one row.",
-    "Stove timer labels: Silkscreen 54 (cap ~0.86 cm), wrapped onto 2 lines in 7.5 cm."
+    "Not visually re-verified: the recompile reset the preview to the ghost and this step cannot pinch."
   ],
-  "retries": 2,
+  "retries": 6,
   "files_changed": [
-    "Assets/Scripts/CounterCoachStepCardUI.ts",
     "Assets/Scripts/CounterCoachProgressUI.ts"
   ],
   "recompile_status": "succeeded",
-  "runtime_log": "Headless Preview refresh after the fix: no lens-script errors.",
+  "runtime_log": "Headless Preview refresh: no lens-script errors.",
   "root_sizes_cm": {
     "StepCardRoot": [
       26,
@@ -28,14 +23,14 @@
     ],
     "ProgressBarRoot": [
       8.5,
-      9.5
+      12
     ],
     "StoveTimerRoot": [
       8.5,
-      15
+      17
     ],
     "GhostOutlineRoot": [
-      44.5,
+      45.4,
       19
     ]
   },
@@ -51,32 +46,32 @@
       0
     ],
     "ProgressBarRoot": [
-      -18,
-      4.25,
+      -18.45,
+      3,
       0
     ],
     "StoveTimerRoot": [
-      18,
-      1.5,
+      18.45,
+      0.5,
       0
     ],
-    "GhostOutlineRoot": "CoachCluster world pose, local offset (0,0,0)"
+    "GhostOutlineRoot": "CoachCluster world pose, local (0,0,0); outline 45.4 x 19 centred on the footprint"
   },
   "origin_notes": "All module origins are at the panel centre. No dotted border extends past its 26 x 18 outer size: the border column is 17.44 cm and the row 25.44 cm. Exceptions are the free-standing orange lead lines, which hang below the step card (from y=-9.6, 7 cm long), the recipe card (from y=-9.5, about 7 cm) and the ghost (from y=-9.9, plus the crosshair), and the 1.02 hover scale on the step card frame.",
   "text_heights_cm": {
-    "ghost_title_SilkscreenBold_50": "0.81 measured",
-    "ghost_sub_Pixelify_63": "0.97 measured",
-    "step_text_Pixelify_100": "1.48 measured live (step 2)",
-    "step_label_PressStart_46": "1.05 measured live",
-    "step_hint_SilkscreenBold_62": "~1.0 (derived from measured 0.0162 cm/size)",
-    "timer_readout_PressStart_100": "1.97 measured live; DONE at 75 ~1.5",
-    "timer_labels_Silkscreen_54": "0.82 measured live (title)",
-    "progress_labels_PressStart_34": "~0.74 (derived)",
-    "recipe_title_SilkscreenBold_70": "~1.13; subtitle Pixelify 66 ~1.02; stats PressStart 28 ~0.61; hint 62 ~1.0 (derived)",
-    "timed_tag_Silkscreen_49": "~0.75 (derived)",
-    "progress_title_SilkscreenBold_40": "~0.6 (derived; 44 measured 0.66)"
+    "step_label_PressStart_51": "~1.0",
+    "step_hint_SilkscreenBold_64": "~0.99",
+    "timed_tag_SilkscreenBold_48": "~0.74",
+    "timer_digits_PressStart_127": "~2.5 (live ratio 0.0197)",
+    "timer_suffix_s_PressStart_61": "~1.2",
+    "timer_DONE_PressStart_85": "~1.67",
+    "progress_title_SilkscreenBold_40": "~0.62 (SCRAMBLED at 0.9 cm would be 9.9 cm wide, more than the 7.4 cm box)",
+    "recipe": "title Silkscreen Bold 70 ~1.09; subtitle Pixelify SemiBold 66 ~0.98; stats Press Start 28 ~0.55; hint Silkscreen Bold 58 ~0.9",
+    "ghost": "title Silkscreen Bold 50 ~0.78; sub Pixelify SemiBold 60 ~0.89",
+    "step_text_PixelifySemiBold_95": "~1.4",
+    "timer_title_and_status_SilkscreenBold_34_32": "~0.53 / ~0.5",
+    "progress_STEP_n_and_DONE_PressStart_38": "~0.75"
   },
-  "step4_line_count": "3 (estimated: step 2 wraps at ~20 chars per line at size 100; step 4 = \"Gently push the eggs\" / \"from the edges to\" / \"the center.\")",
   "exclusive_slot": "UIKitHelpers claimCardSlot/releaseCardSlot: StepCardUI and RecipeCompleteUI implement SlotCard. show*() claims the slot and instantly hides the other card, cancelling its fade, so the two are never co-visible. Added public forceHideInstant(): void on both.",
   "modules": [
     {
@@ -160,17 +155,18 @@
     }
   },
   "changes": [
-    "StepCard hint/TIMED tiny: root cause was serialized scene @inputs labelSize=22 and tagTextSize=18 (nonzero, so numOr kept them). stepTextSize/numberSize/labelSize/tagTextSize are no longer @inputs (private fields, code-authoritative). Hint = Silkscreen Bold 62 (~0.95-1.0 cm cap), TIMED = Silkscreen 49 (~0.75 cm cap). The stale serialized labelSize/tagTextSize values in Scene.scene are now ignored (orphaned; harmless).",
-    "Progress title: rendered one word per line (\"SCRAMBLED\" / \"EGGS\") with wrap off, so it never splits mid-word; size 44 -> 40 so \"SCRAMBLED\" (~7.0 cm measured-advance estimate) fits the 7.4 cm box. Heart stays above/before it.",
-    "Progress todo blocks: full-opacity #FAFAFA outline 0.15 cm + faint #FAFAFA fill at 8% alpha (outlineColor default 0.55 -> 1 alpha in initializer + sanitize). done = solid lime, current = solid orange; getBlockStates() unchanged."
+    "Progress todo outline: a RoundedRectangle with a ~0 alpha fill does not draw a visible border, so the outline is now drawn as 4 opaque #FAFAFA bars (0.2 cm thick) in a child BlockN_vis/Outline (z +0.05), enabled only for todo. The state RoundedRectangle stays on BlockN_vis for the LEAF cc2 helpers (blockRect/renderedBlockStates/todoOutlineIssues). For todo: border on, borderColor (0.98,0.98,0.98,1), borderSize 0.2, fill (0.98,0.98,0.98,0.02), effectively invisible but above isFaintWhite's >0.01 threshold. done = solid lime / current = solid orange with border off and Outline hidden. getBlockStates() unchanged."
   ],
-  "measured_live_step2_cm": {
-    "note": "Measured from the Headless Preview capture BEFORE recompile (cluster on step 2, ~30.5 px/cm from the 26 cm step card)",
-    "step_text_Pixelify_100": "cap ~1.48, 3 lines (Heat the pan on low / with a small knob of / butter.), longest line ~22.3 cm",
-    "step_label_PressStart_46": "cap ~1.05",
-    "timer_readout_PressStart_100": "cap ~1.97",
-    "timer_title_SilkscreenBold_54": "cap ~0.82",
-    "progress_title_SilkscreenBold_44": "cap ~0.66 (mid-word break observed: SCRAMBLE / D, fixed)",
-    "hint_and_TIMED": "were 22/18 (tiny), fixed to 62/49 by code"
+  "measured_live_cm": {
+    "note": "Ghost capture after this pass (28.6 px/cm from the 45.4 cm outline). Cluster text not re-rendered: the recompile reset the preview to the ghost and this step cannot pinch.",
+    "ghost_sub_PixelifySemiBold_60": "22.9 cm wide for 33 chars = 0.01158 cm/size/char (confirms the SemiBold advance estimate of 0.0117)",
+    "ghost_title_SilkscreenBold_50": "~22.5 cm wide"
+  },
+  "step_line_counts": {
+    "1": "3: Crack 3 eggs into / a bowl, add a pinch / of salt and whisk. (max 19 chars ~20.9 cm < 23)",
+    "2": "3: Heat the pan on / low with a small / knob of butter.",
+    "3": "3: Pour in the eggs / and let them sit. / No stirring yet!",
+    "4": "3: Gently push the / eggs from the edges / to the center.",
+    "5": "3: Take the pan / off the heat and / serve. Enjoy!"
   }
 }

@@ -3,6 +3,7 @@
   "status": "ok",
   "errors": [],
   "deviations": [
+    "Fix-mode (start anchor): added CounterCoachStartAnchor.ts. Main/State/Recipe are unchanged. After settleFrames UpdateEvents it applies one rigid transform to roots[]: yaw = atan2(-fwd.x, -fwd.z) from the camera world forward (local -Z), R = angleAxis(yaw, up), target = camPos + fwd * |coachPivot|, and for each root p' = target + R*(p - coachPivot), q' = R*q. It runs once and then disables its UpdateEvent. A null camera or a NaN pose skips it with a log line. If the camera looks straight down, yaw falls back to 0. coachPivot is in world space, so it is only valid while the roots are scene-root siblings. Exposes static instance + isAnchored(); isAnchored() also turns true when the apply was skipped (it means the one-shot ran). Logs: CounterCoachStartAnchor: anchored N roots; yaw=.. deg, translation=(..), target=(..). Attach it to any always-enabled object, e.g. the CounterCoach root. Recompile succeeded.",
     "Fix-mode (card swap): on the finish pinch getPhase() still goes to complete at once. paint() calls stepCardUI.hideStepCard() (0.3 s UI fade), hides the timer and calls progressUI.setAllDone(). After CARD_SWAP_SEC = 0.35 s a DelayedCallback enables RecipeCompleteRoot. Main then waits 2 settle frames and calls showRecipeComplete(). The two cards are never shown or fading in at the same time. Next-pinches during the transition are ignored because the phase is no longer coaching. Close-pinches are ignored until the Recipe Complete card is actually shown. LEAF timing: isRecipeCompleteVisible() becomes true about 0.35 s plus 2 frames after the finish pinch, not on the same frame. Poll for it, waiting at least 0.5 s. isStepCardVisible() goes false right away; getPhase()/getProgressStates() are unchanged. Recompile succeeded.",
     "Fix-mode reconcile: all 15 plan.ui_api methods and events called by CounterCoachMain match .clad/steps/ui.json and the *UI.ts sources exactly, so the calls needed no change. RecompileTypeScriptTool succeeded across the full set of 10 files.",
     "Main paints into the cluster UI modules only after waiting ENABLE_SETTLE_FRAMES=2 frames once CoachCluster / RecipeCompleteRoot is enabled. Those roots start disabled, so their UI scripts awake only when enabled. It subscribes to stepCardUI.onNextPressed and recipeCompleteUI.onCloseRecipeComplete lazily at that point, not in OnStartEvent.",
@@ -14,7 +15,7 @@
     "ui.json notes the UI root sizes and positions differ from plan.spatial_layout (they follow the reference PNGs). Main reads no geometry, so nothing changes here; bootstrap-ui owns the root poses.",
     "Runtime not verified: the recompile proves compilation only. Main is not attached in the scene yet (bootstrap-scripts does that), so no preview log run was possible from this step."
   ],
-  "retries": 2,
+  "retries": 3,
   "scripts": [
     {
       "path": "Assets/Scripts/CounterCoachMain.ts",
@@ -100,18 +101,41 @@
       "path": "Assets/Scripts/CounterCoachSceneContracts.ts",
       "role": "root names / asset paths (not a component)",
       "inputs": []
+    },
+    {
+      "path": "Assets/Scripts/CounterCoachStartAnchor.ts",
+      "role": "start-pose anchor (one-shot)",
+      "inputs": [
+        {
+          "name": "camera",
+          "type": "SceneObject"
+        },
+        {
+          "name": "roots",
+          "type": "SceneObject[]"
+        },
+        {
+          "name": "coachPivot",
+          "type": "vec3"
+        },
+        {
+          "name": "settleFrames",
+          "type": "number"
+        }
+      ]
     }
   ],
   "recompile_status": "ok",
   "lifecycle_gate": "passed",
   "fanout": {
-    "files_total": 4,
+    "files_total": 5,
     "files_delegated": 1,
     "spawn_messages": 1,
     "inline_files": [
       "CounterCoachMain.ts",
       "CounterCoachRecipe.ts",
-      "CounterCoachSceneContracts.ts"
+      "CounterCoachSceneContracts.ts",
+      "CounterCoachStartAnchor.ts"
     ]
   },
   "animation_gated": [],
@@ -124,6 +148,13 @@
         "root": "CounterCoach",
         "create_child": null,
         "note": "CounterCoach must be first in hierarchy"
+      },
+      {
+        "script": "Assets/Scripts/CounterCoachStartAnchor.ts",
+        "class": "CounterCoachStartAnchor",
+        "root": "CounterCoach",
+        "create_child": null,
+        "note": "any always-enabled object"
       }
     ],
     "audio_components": [
@@ -190,9 +221,40 @@
         "input": "chimeTrack",
         "target": "Assets/GeneratedSFX/TimerChime.wav",
         "component": "AudioTrackAsset"
+      },
+      {
+        "script": "CounterCoachStartAnchor",
+        "input": "camera",
+        "target": "Camera Object",
+        "component": "SceneObject"
+      },
+      {
+        "script": "CounterCoachStartAnchor",
+        "input": "roots",
+        "target": [
+          "GhostOutlineRoot",
+          "CoachCluster",
+          "PreviewKitchen_StandIn"
+        ],
+        "component": "SceneObject[]"
       }
     ],
-    "explicit_defaults": [],
+    "explicit_defaults": [
+      {
+        "script": "CounterCoachStartAnchor",
+        "input": "coachPivot",
+        "value": [
+          0,
+          -17.4,
+          -82
+        ]
+      },
+      {
+        "script": "CounterCoachStartAnchor",
+        "input": "settleFrames",
+        "value": 3
+      }
+    ],
     "initial_enabled": {
       "CoachCluster": false,
       "RecipeCompleteRoot": false,

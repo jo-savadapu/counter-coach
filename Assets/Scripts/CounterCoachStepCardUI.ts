@@ -9,7 +9,10 @@
  *     Content (collider + Interactable 26x18, VisibilityGroup fade; show/hide = enabled)
  *       Frame (Flex column 26x18): TopDots row | MidRow[LeftDots, InnerCard, RightDots] | BottomDots row
  *         InnerCard (25x17 panelFill + white 0.15 outline)
- *           CardCol (z +0.1, Flex column SpaceBetween, padding 0.7): TopRow[egg + "STEP n OF t", TIMED slot] | StepText | HintBox
+ *           CardCol (z +0.1, Flex column SpaceBetween, padding 0.3 x / 0.5 y): TopRow[egg + "STEP n OF t", TIMED slot] | StepText (24.4 x 10.3) | HintBox
+ *
+ * Step text is displayed through a balanced line breaker (<=3 lines, minimal longest line);
+ * getStepText() still returns the original pushed string.
  *       LeadLine (orange dotted vertical line hanging below the card; one absolute local Y)
  *
  * Exclusive slot: implements SlotCard — showStepCard() claims the shared card slot (instantly
@@ -49,29 +52,35 @@ const OUTER_W = 26
 const OUTER_H = 18
 const CARD_W = 25
 const CARD_H = 17
-const CARD_PAD = 0.5
+const CARD_PAD_X = 1.0 // ~1.5 cm from the outer edge (0.5 border band + 1.0); text box 23 cm wide
+const CARD_PAD_Y = 0.5
 const CARD_GAP = 0.6 // minimum gap; column uses SpaceBetween so the hint pill sits on the bottom padding
 const OUTLINE = 0.15
 const DOT = 0.22
 const DOT_GAP = 0.4
 const CORNER = 0.4
-const INNER_W = CARD_W - CARD_PAD * 2 // 24
+const INNER_W = CARD_W - CARD_PAD_X * 2 // 23
 const TOP_ROW_H = 1.7
-const STEP_TEXT_H = 9.4 // 3 lines x ~3.1 cm (Pixelify 100: 1.25 em x 0.025 cm x 100)
-const HINT_W = 20.5 // "PINCH > NEXT STEP": 17 x 1.116 cm = 19 cm + padding
-const HINT_H = 2.0
+const STEP_LINES = 3
+const LINE_EM = 1.25
+const EM_CM_PER_SIZE = 0.025
+const PIXELIFY_ADV = 0.0117 // cm per char per size unit (Pixelify SemiBold, mixed text incl. spaces)
+// Vertical budget (17): pad 0.5 + top 1.7 + text 10.3 + pill 2.1 + pad 0.5 = 15.1, leaving 1.9 for the two gaps (>= 0.6 each)
+const HINT_W = 22.2 // "PINCH > NEXT STEP": 17 x 1.24 cm = 21 cm + padding
+const HINT_H = 2.1
 const HINT_BORDER = 0.12
-const TAG_W = 5.6 // "TIMED": 5 x 0.83 cm = 4.1 cm + padding
+const TAG_W = 5.8 // "TIMED" at 48: 5 x 0.93 cm = 4.6 cm + padding
 const TAG_H = 1.6
 const TAG_BORDER = 0.12
-const EGG_CELL = 0.15 // 8 rows -> 1.2 cm
+const EGG_CELL = 0.1625 // 8 rows -> 1.3 cm
 const EGG_ROWS = ["..OOO..", ".OOOOO.", "OOOOOOO", "OOOOOOO", "OOOOOOO", "OOOOOOO", ".OOOOO.", "..OOO.."]
 
 // ---- Text sizes (font numbers; calibration: 1 em = 0.025 cm per size unit) ----
-const DEF_STEP_SIZE = 100 // Pixelify Sans, measured cap ~1.54 cm (0.0154 cm/size); 100 is the largest size where every step wraps to <=3 lines in 24 cm
-const DEF_NUMBER_SIZE = 46 // Press Start 2P "STEP 2 OF 5", cap ~1.0 cm
-const DEF_LABEL_SIZE = 62 // Silkscreen Bold hint, cap ~1.0 cm
-const DEF_TAG_SIZE = 49 // Silkscreen "TIMED", cap ~0.75 cm (measured ~0.0153 cm/size)
+const DEF_STEP_SIZE = 95 // Pixelify SemiBold, cap ~1.4 cm; ~21 chars per 23 cm line -> 2-3 balanced lines
+const DEF_NUMBER_SIZE = 51 // Press Start 2P "STEP 2 OF 5", cap ~1.0 cm; 11 x 1.12 = 12.3 cm
+const DEF_LABEL_SIZE = 64 // Silkscreen Bold hint, cap ~1.0 cm; 17 x 1.24 = 21 cm
+const DEF_TAG_SIZE = 48 // Silkscreen Bold "TIMED", cap ~0.75 cm
+const STEP_TEXT_H = STEP_LINES * LINE_EM * EM_CM_PER_SIZE * DEF_STEP_SIZE // 10.3 cm
 
 const DEF_FADE = 0.3
 const DEF_LEAD_LEN = 7
@@ -106,17 +115,17 @@ export class CounterCoachStepCardUI extends BaseScriptComponent implements SlotC
   @input
   @widget(new ColorWidget())
   @hint("Step body text color")
-  textColor: vec4 = hex("#FAFAFA")
+  textColor: vec4 = hex("#FFFFFF")
 
   @input
   @widget(new ColorWidget())
   @hint("Inner card fill (additive display: keep translucent, never opaque black)")
-  panelFill: vec4 = hex("#3A3A44", 0.4)
+  panelFill: vec4 = hex("#3A3A44", 0.6)
 
   @input
   @widget(new ColorWidget())
   @hint("Inner card outline color")
-  outlineColor: vec4 = hex("#FAFAFA")
+  outlineColor: vec4 = hex("#FFFFFF")
 
   // Fixed by the user spec (not an @input: serialized scene values must not override it)
   private stepTextSize: number = DEF_STEP_SIZE
@@ -207,9 +216,9 @@ export class CounterCoachStepCardUI extends BaseScriptComponent implements SlotC
     this.orangeColor = colorOr(this.orangeColor, hex("#FF9F1C"))
     this.limeColor = colorOr(this.limeColor, hex("#C5E063"))
     this.redColor = colorOr(this.redColor, hex("#FF4F5A"))
-    this.textColor = colorOr(this.textColor, hex("#FAFAFA"))
-    this.panelFill = colorOr(this.panelFill, hex("#3A3A44", 0.4))
-    this.outlineColor = colorOr(this.outlineColor, hex("#FAFAFA"))
+    this.textColor = colorOr(this.textColor, hex("#FFFFFF"))
+    this.panelFill = colorOr(this.panelFill, hex("#3A3A44", 0.6))
+    this.outlineColor = colorOr(this.outlineColor, hex("#FFFFFF"))
     this.stepTextSize = numOr(this.stepTextSize, DEF_STEP_SIZE)
     this.numberSize = numOr(this.numberSize, DEF_NUMBER_SIZE)
     this.labelSize = numOr(this.labelSize, DEF_LABEL_SIZE)
@@ -293,7 +302,7 @@ export class CounterCoachStepCardUI extends BaseScriptComponent implements SlotC
     const fStep = this.fontStepText ? this.fontStepText : tryRequireAsset<Font>(CC_FONT_PATHS.pixelify)
     const fNum = this.fontNumber ? this.fontNumber : tryRequireAsset<Font>(CC_FONT_PATHS.pressStart)
     const fHint = this.fontHint ? this.fontHint : tryRequireAsset<Font>(CC_FONT_PATHS.silkscreenBold)
-    const fTag = this.fontTag ? this.fontTag : tryRequireAsset<Font>(CC_FONT_PATHS.silkscreen)
+    const fTag = this.fontTag ? this.fontTag : tryRequireAsset<Font>(CC_FONT_PATHS.silkscreenBold)
     const orange = this.orangeColor ? this.orangeColor : CC_COLORS.orange
     const lime = this.limeColor ? this.limeColor : CC_COLORS.lime
     const red = this.redColor ? this.redColor : CC_COLORS.red
@@ -342,7 +351,8 @@ export class CounterCoachStepCardUI extends BaseScriptComponent implements SlotC
 
     const card = makeChild("InnerCard", midRow)
     makeItem(card, {w: CARD_W, h: CARD_H})
-    makeRect(card, CARD_W, CARD_H, {fill: fill, border: outline, borderSize: OUTLINE})
+    // Fill lives on its own unmanaged child: a Shape on the Flex-managed InnerCard node did not render.
+    makeRect(makeChild("CardFill", card), CARD_W, CARD_H, {fill: fill, border: outline, borderSize: OUTLINE})
 
     const right = makeDots(midRow, "RightDots", vCount, DOT, DOT_GAP, orange, true)
     makeItem(right.root, {w: DOT, h: right.length})
@@ -351,7 +361,7 @@ export class CounterCoachStepCardUI extends BaseScriptComponent implements SlotC
     this.buildDotRow(frame, "BottomDots", hCount, orange)
 
     // ---- Card content column (one content layer above the card surface) ----
-    // Heights: 1.7 top row + 8.9 step text + 2.0 hint = 12.6 of 15.6 available -> SpaceBetween spreads the rest.
+    // Heights: 1.7 top row + 10.3 step text + 2.1 hint = 14.1 of 16 available -> SpaceBetween spreads the rest.
     const col = makeChild("CardCol", card, Z_CONTENT)
     const colFlex = makeFlex(col, {
       direction: FlexDirection.Column,
@@ -360,8 +370,11 @@ export class CounterCoachStepCardUI extends BaseScriptComponent implements SlotC
       justify: FlexJustify.SpaceBetween,
       align: FlexAlign.Start,
       gap: CARD_GAP,
-      padding: CARD_PAD
+      padding: CARD_PAD_Y
     })
+    colFlex.paddingLeft = CARD_PAD_X
+    colFlex.paddingRight = CARD_PAD_X
+    colFlex.paddingBottom = 1.0 // >= 0.9 cm clear between the hint pill and the card border
 
     // Top row: egg + label (left), TIMED slot (right)
     const top = makeChild("TopRow", col)
@@ -374,7 +387,7 @@ export class CounterCoachStepCardUI extends BaseScriptComponent implements SlotC
       align: FlexAlign.Center,
       gap: 0
     })
-    const labelW = INNER_W - TAG_W - 0.6 // 17.4
+    const labelW = INNER_W - TAG_W - 0.6 // 18
     const labelGroup = makeChild("LabelGroup", top)
     makeItem(labelGroup, {w: labelW, h: TOP_ROW_H})
     const lgFlex = makeFlex(labelGroup, {
@@ -390,7 +403,7 @@ export class CounterCoachStepCardUI extends BaseScriptComponent implements SlotC
     const egg = makePixelGlyph(labelGroup, "EggGlyph", EGG_ROWS, EGG_CELL, {O: orange})
     makeItem(egg, {w: eggW, h: eggH})
     const labelSo = makeChild("StepLabel", labelGroup)
-    // ~15.9 cm; "STEP 10 OF 10" = 13 x 1.15 cm = 15 cm at size 46
+    // ~16.1 cm; "STEP 10 OF 10" = 13 x 1.12 cm = 14.6 cm at size 51
     makeItem(labelSo, {w: labelW - eggW - 0.45, h: TOP_ROW_H})
     this.labelText = makeText(labelSo, this.labelFor(), {
       size: pos(this.numberSize, DEF_NUMBER_SIZE),
@@ -427,10 +440,10 @@ export class CounterCoachStepCardUI extends BaseScriptComponent implements SlotC
     tagFlex.refreshChildren()
     topFlex.refreshChildren()
 
-    // Step body text: fixed width 23.6 cm, wraps up to 3 lines, top-aligned
+    // Step body text: fixed 24.4 x 10.3 cm, balanced explicit breaks (wrap kept as a safety), top-aligned
     const bodySo = makeChild("StepText", col)
     makeItem(bodySo, {w: INNER_W, h: STEP_TEXT_H})
-    this.bodyText = makeText(bodySo, this.stepText, {
+    this.bodyText = makeText(bodySo, this.displayStepText(), {
       size: pos(this.stepTextSize, DEF_STEP_SIZE),
       color: txt,
       font: fStep,
@@ -521,9 +534,84 @@ export class CounterCoachStepCardUI extends BaseScriptComponent implements SlotC
     return this.isLast ? "PINCH > FINISH" : "PINCH > NEXT STEP"
   }
 
+  /** Display-only: the pushed step text with balanced "\n" breaks. Never stored back into stepText. */
+  private displayStepText(): string {
+    const size = pos(this.stepTextSize, DEF_STEP_SIZE)
+    const maxChars = Math.max(1, Math.round(INNER_W / (PIXELIFY_ADV * size))) // 19 at size 110
+    return CounterCoachStepCardUI.balanceLines(this.stepText, maxChars, STEP_LINES)
+  }
+
+  /**
+   * Splits text at spaces into the fewest lines (<= maxLines) whose longest line fits maxChars
+   * (or maxLines lines if none fits), choosing the split that minimises the longest line's char
+   * count. Ties: avoid ending a line on a 1-char word ("a"), then smaller sum of squared lengths,
+   * then longer earlier lines. Returns the lines joined with "\n".
+   */
+  private static balanceLines(text: string, maxChars: number, maxLines: number): string {
+    if (!text) return ""
+    const words = text
+      .trim()
+      .split(/\s+/)
+      .filter((w) => w.length > 0)
+    const n = words.length
+    if (n <= 1) return text
+    const lineLen = (a: number, b: number): number => {
+      let s = b - a - 1
+      for (let i = a; i < b; i++) s += words[i].length
+      return s
+    }
+    type Cand = {mx: number; orphans: number; sq: number; lens: number[]; ends: number[]}
+    const better = (c: Cand, b: Cand | null): boolean => {
+      if (!b) return true
+      if (c.mx !== b.mx) return c.mx < b.mx
+      if (c.orphans !== b.orphans) return c.orphans < b.orphans
+      if (c.sq !== b.sq) return c.sq < b.sq
+      for (let i = 0; i < c.lens.length; i++) if (c.lens[i] !== b.lens[i]) return c.lens[i] > b.lens[i]
+      return false
+    }
+    const st: {best: Cand | null} = {best: null}
+    const lines = Math.min(maxLines, n)
+    for (let k = 1; k <= lines; k++) {
+      st.best = null
+      const rec = (start: number, left: number, ends: number[]): void => {
+        if (left === 1) {
+          const all = ends.concat([n])
+          let prev = 0
+          let mx = 0
+          let sq = 0
+          let orphans = 0
+          const lens: number[] = []
+          for (let i = 0; i < all.length; i++) {
+            const l = lineLen(prev, all[i])
+            lens.push(l)
+            mx = Math.max(mx, l)
+            sq += l * l
+            if (i < all.length - 1 && words[all[i] - 1].length === 1) orphans++
+            prev = all[i]
+          }
+          const c: Cand = {mx: mx, orphans: orphans, sq: sq, lens: lens, ends: all}
+          if (better(c, st.best)) st.best = c
+          return
+        }
+        for (let e = start + 1; e <= n - (left - 1); e++) rec(e, left - 1, ends.concat([e]))
+      }
+      rec(0, k, [])
+      if (st.best && st.best.mx <= maxChars) break
+    }
+    const best = st.best
+    if (!best) return text
+    const out: string[] = []
+    let prev = 0
+    for (let i = 0; i < best.ends.length; i++) {
+      out.push(words.slice(prev, best.ends[i]).join(" "))
+      prev = best.ends[i]
+    }
+    return out.join("\n")
+  }
+
   private applyState(): void {
     if (this.labelText) this.labelText.text = this.labelFor()
-    if (this.bodyText) this.bodyText.text = this.stepText
+    if (this.bodyText) this.bodyText.text = this.displayStepText()
     if (this.hintText) this.hintText.text = this.hintFor()
     if (this.timedTag) this.timedTag.enabled = this.timed
     if (this.content && this.visible) this.content.enabled = true

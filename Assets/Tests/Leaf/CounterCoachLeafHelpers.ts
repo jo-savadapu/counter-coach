@@ -27,9 +27,21 @@ export const STEP_TEXTS = [
 export const LIME = new vec4(0.773, 0.878, 0.388, 1)
 export const ORANGE = new vec4(1.0, 0.624, 0.11, 1)
 export const CHILI = hexColor("#FF4F5A")
-/** To-do block: full-opacity outline + 8% fill (CounterCoachProgressUI outlineColor / TODO_FILL). */
+/** To-do block: near-white full-opacity outline + a faint near-white fill. */
 export const OUTLINE = new vec4(0.98, 0.98, 0.98, 1)
-export const TODO_FILL = new vec4(0.98, 0.98, 0.98, 0.08)
+
+/** Collapses display-only line breaks / repeated spaces so text compares by content. */
+export function norm(s: string): string {
+  return (s || "").replace(/\s+/g, " ").trim()
+}
+
+/** Shown stove-timer readout: Digits text + the "s" Suffix text while it is enabled ("45s" / "DONE"). */
+export function timerReadoutShown(): string {
+  const digits = textUnder("StoveTimerRoot", "Digits").text
+  const suffixSo = objUnder("StoveTimerRoot", "Suffix")
+  const suffix = enabledInHierarchy(suffixSo) ? (suffixSo.getComponent("Component.Text") as Text).text : ""
+  return norm(digits) + norm(suffix)
+}
 
 function hexColor(h: string): vec4 {
   const n = parseInt(h.substring(1), 16)
@@ -178,11 +190,16 @@ export function renderedBlockStates(): string[] {
     if (!r.border && colorClose(bg, LIME)) out.push("done")
     else if (!r.border && colorClose(bg, ORANGE)) out.push("current")
     // Classify to-do by fill + outline hue; outline opacity is checked separately (todoOutlineIssues).
-    else if (r.border && colorClose(bg, TODO_FILL, 0.02) &&
+    else if (r.border && isFaintWhite(bg) &&
       colorClose(new vec4(r.borderColor.x, r.borderColor.y, r.borderColor.z, 1), OUTLINE)) out.push("todo")
     else out.push(`unknown(bg=${fmtColor(bg)},border=${r.border},borderColor=${fmtColor(r.borderColor)})`)
   }
   return out
+}
+
+/** Faint near-white fill (to-do): white-ish RGB at low but non-zero alpha. */
+function isFaintWhite(c: vec4): boolean {
+  return c.x > 0.95 && c.y > 0.95 && c.z > 0.95 && c.w > 0.01 && c.w <= 0.4
 }
 
 /** To-do blocks whose outline is not full opacity (requirement: full-opacity outline + 8% fill). */

@@ -8,6 +8,12 @@ import {
   printIkReport, sleep, waitFor, waitLensReady, worldPos,
 } from "./CounterCoachLeafHelpers"
 import {findInteractablesByName} from "Leaf.lspkg/Interactors/InteractableUtils"
+import {CounterCoachStartAnchor} from "../../Scripts/CounterCoachStartAnchor"
+
+function anchorState(): string {
+  const a = CounterCoachStartAnchor.instance
+  return a ? String(a.isAnchored()) : "no-anchor"
+}
 
 /** Projects a world point with a stored camera pose; returns NDC (x,y in [-1,1] = on screen) or null if behind. */
 function projectNdc(inv: mat4, fovRad: number, aspect: number, p: vec3): vec2 | null {
@@ -72,8 +78,11 @@ export class CC1PlaceScenario extends Scenario {
     check(!cluster.enabled, "CoachCluster enabled before placing")
     check(ghost.enabled, "GhostOutlineRoot disabled before placing")
     // User's head pose before any IK head motion = the pose they placed from.
+    await waitFor(() => !CounterCoachStartAnchor.instance || CounterCoachStartAnchor.instance.isAnchored(), 3000, "start anchor applied")
     const userInv = camObj.getTransform().getInvertedWorldTransform()
-    log(`camera world pos before pinch=${fmtVec(worldPos(camObj))}`)
+    const userCamPos = worldPos(camObj)
+    const userCamFwd = camObj.getTransform().getWorldRotation().multiplyVec3(new vec3(0, 0, -1)).normalize()
+    log(`camera world pos before pinch=${fmtVec(userCamPos)} forward=${fmtVec(userCamFwd)} anchored=${anchorState()}`)
 
     await pinch(ik, "GhostOutlineRoot", "ghost place")
     await waitFor(() => m.isPlaced() && m.getPhase() === "coaching", 4000, "placed")
@@ -82,15 +91,23 @@ export class CC1PlaceScenario extends Scenario {
     check(findInteractablesByName("Content", ghost, true).length === 0, "ghost still pinchable after placing")
     log(`placed: phase=${m.getPhase()} step=${m.getCurrentStep()} clusterEnabled=${cluster.enabled} ghostEnabled=${ghost.enabled}`)
 
-    // Pose
+    // Pose, relative to the user's start head pose (the start anchor re-poses the authored roots
+    // onto the camera's start forward ray, so absolute world positions depend on the preview).
     const cPos = worldPos(cluster)
-    const cRot = cluster.getTransform().getWorldRotation().toEulerAngles()
-    let pitch = cRot.x * 180 / Math.PI
-    while (pitch > 180) pitch -= 360
-    while (pitch < -180) pitch += 360
-    log(`CoachCluster world pos=${fmtVec(cPos)} pitch=${pitch.toFixed(2)}deg`)
-    check(cPos.distance(new vec3(0, -16.3, -76)) < 0.5, `cluster pos ${fmtVec(cPos)} != (0,-16.3,-76)`)
-    check(Math.abs(pitch + 12) < 0.5, `cluster pitch ${pitch.toFixed(2)} not -12deg`)
+    const toCoach = cPos.sub(userCamPos)
+    const dist = toCoach.length
+    const offAxisDeg = Math.acos(Math.max(-1, Math.min(1, toCoach.normalize().dot(userCamFwd)))) * 180 / Math.PI
+    const normal = cluster.getTransform().getWorldRotation().multiplyVec3(vec3.forward()).normalize()
+    const toEye = userCamPos.sub(cPos).normalize()
+    const faceDeg = Math.acos(Math.max(-1, Math.min(1, normal.dot(toEye)))) * 180 / Math.PI
+    const tiltDeg = Math.asin(Math.max(-1, Math.min(1, normal.y))) * 180 / Math.PI
+    const belowEyeDeg = Math.asin(Math.max(-1, Math.min(1, -toCoach.normalize().y))) * 180 / Math.PI
+    log(`CoachCluster world pos=${fmtVec(cPos)} distFromUser=${dist.toFixed(1)}cm offForwardAxis=${offAxisDeg.toFixed(2)}deg belowEyeLevel=${belowEyeDeg.toFixed(1)}deg faceNormalVsEyeDir=${faceDeg.toFixed(2)}deg tiltUp=${tiltDeg.toFixed(2)}deg anchored=${anchorState()}`)
+    check(dist > 50 && dist < 120, `coach ${dist.toFixed(1)}cm from the user (expected in front, ~70-85cm)`)
+    check(offAxisDeg < 15, `coach ${offAxisDeg.toFixed(1)}deg off the user's start forward direction`)
+    check(belowEyeDeg > 0, "coach is not below eye level")
+    check(faceDeg < 10, `coach does not face the user's eyes (normal ${faceDeg.toFixed(1)}deg off)`)
+    check(Math.abs(tiltDeg - 12) < 1, `coach tilt ${tiltDeg.toFixed(2)}deg (expected the authored 12deg toward the eyes)`)
 
     // Above the pan
     const pan = worldPos(obj("PreviewPan"))
@@ -119,7 +136,8 @@ export class CC1PlaceScenario extends Scenario {
 
     // Informational: design-brief viewing pose (user ~70 cm in front, cluster a little below eye
     // level). Uses the preview camera's fov/aspect, which may differ from the device display.
-    const eye = new vec3(cPos.x, cPos.y + 15, cPos.z + 70)
+    // Same direction as the user's actual start ray, but at the brief's 70 cm.
+    const eye = cPos.sub(toCoach.normalize().uniformScale(70))
     const fwd = cPos.sub(eye).normalize()
     const zAx = fwd.uniformScale(-1)
     const xAx = vec3.up().cross(zAx).normalize()
@@ -143,7 +161,7 @@ export class CC1PlaceScenario extends Scenario {
         worst = Math.max(worst, Math.abs(n.x), Math.abs(n.y))
       }
       allWorst = Math.max(allWorst, worst)
-      log(`DESIGN-POSE (eye 70cm in front, 15cm above cluster origin) ${root}: maxAbsNdc=${worst.toFixed(3)} (x=${wx.toFixed(3)} y=${wy.toFixed(3)}) fullyInView=${worst <= 1}`)
+      log(`DESIGN-POSE (eye 70cm back along the user start ray) ${root}: maxAbsNdc=${worst.toFixed(3)} (x=${wx.toFixed(3)} y=${wy.toFixed(3)}) fullyInView=${worst <= 1}`)
     }
     const visW = 2 * 70 * tanV * cam.aspect
     const visH = 2 * 70 * tanV

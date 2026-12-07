@@ -21,9 +21,9 @@ export function hex(h: string, a: number = 1): vec4 {
 }
 
 export const CC_COLORS = {
-  panelFill: hex("#3A3A44", 0.4),
-  white: hex("#FAFAFA"),
-  dimWhite: hex("#FAFAFA", 0.55),
+  panelFill: hex("#3A3A44", 0.6),
+  white: hex("#FFFFFF"),
+  dimWhite: hex("#FFFFFF", 0.85),
   lightGrey: hex("#D8D8DE"),
   orange: hex("#FF9F1C"),
   lime: hex("#C5E063"),
@@ -48,7 +48,7 @@ export const CC_TEXT = {
 }
 
 export const CC_FONT_PATHS = {
-  pixelify: "../fonts/Pixelify_Sans,Press_Start_2P,Silkscreen/Pixelify_Sans/static/PixelifySans-Regular.ttf",
+  pixelify: "../fonts/Pixelify_Sans,Press_Start_2P,Silkscreen/Pixelify_Sans/static/PixelifySans-SemiBold.ttf",
   pixelifyBold: "../fonts/Pixelify_Sans,Press_Start_2P,Silkscreen/Pixelify_Sans/static/PixelifySans-SemiBold.ttf",
   silkscreenBold: "../fonts/Pixelify_Sans,Press_Start_2P,Silkscreen/Silkscreen/Silkscreen-Bold.ttf",
   silkscreen: "../fonts/Pixelify_Sans,Press_Start_2P,Silkscreen/Silkscreen/Silkscreen-Regular.ttf",

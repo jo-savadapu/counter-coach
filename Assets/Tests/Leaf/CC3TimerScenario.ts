@@ -7,7 +7,7 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {
   CHILI, LIME, advanceStep, check, colorClose, enabledInHierarchy, fmtColor, log, main, makeIK,
-  objUnder, placeCoach, printIkReport, sleep, textUnder, waitFor,
+  norm, objUnder, placeCoach, printIkReport, sleep, textUnder, timerReadoutShown, waitFor,
 } from "./CounterCoachLeafHelpers"
 
 @component
@@ -17,7 +17,8 @@ export class CC3TimerScenario extends Scenario {
     await placeCoach(ik)
     const m = main()
     const timerContent = objUnder("StoveTimerRoot", "Content")
-    const readout = textUnder("StoveTimerRoot", "Readout")
+    // Readout = Digits text + "s" Suffix text (suffix hidden on DONE). Digits carries the mode colour.
+    const readout = textUnder("StoveTimerRoot", "Digits")
     const status = textUnder("StoveTimerRoot", "Status")
     const dial = objUnder("StoveTimerRoot", "TomatoDial")
     const audio = objUnder("CoachCluster", "StoveTimerRoot").getComponent("Component.AudioComponent") as AudioComponent
@@ -29,27 +30,27 @@ export class CC3TimerScenario extends Scenario {
     // Appears and starts at 60 s
     await waitFor(() => m.isTimerVisible() && enabledInHierarchy(timerContent), 1500, "timer Content shown on step 2")
     const r0 = m.getTimerRemaining()
-    log(`step 2 timer shown: state=${m.getTimerState()} remaining=${r0.toFixed(2)} readout="${readout.text}" status="${status.text}"`)
+    log(`step 2 timer shown: state=${m.getTimerState()} remaining=${r0.toFixed(2)} readout="${timerReadoutShown()}" status="${norm(status.text)}"`)
     check(m.getTimerState() === "running", `state=${m.getTimerState()}`)
     check(r0 > 55 && r0 <= 60, `remaining at show=${r0.toFixed(2)} (expected ~60)`)
-    check(readout.text === "60s" || readout.text === "59s" || readout.text === "58s" || readout.text === "57s" || readout.text === "56s", `readout "${readout.text}"`)
-    check(status.text === "PAN HEATING", `status "${status.text}"`)
+    check(timerReadoutShown() === "60s" || timerReadoutShown() === "59s" || timerReadoutShown() === "58s" || timerReadoutShown() === "57s" || timerReadoutShown() === "56s", `readout "${timerReadoutShown()}"`)
+    check(norm(status.text) === "PAN HEATING", `status "${norm(status.text)}"`)
 
     // Counts down in real time
     await sleep(2000)
     const r1 = m.getTimerRemaining()
-    log(`after 2 s: remaining=${r1.toFixed(2)} readout="${readout.text}" (delta=${(r0 - r1).toFixed(2)}s)`)
+    log(`after 2 s: remaining=${r1.toFixed(2)} readout="${timerReadoutShown()}" (delta=${(r0 - r1).toFixed(2)}s)`)
     check(r0 - r1 > 1.5 && r0 - r1 < 3.5, `countdown delta ${(r0 - r1).toFixed(2)}s over 2 s`)
-    check(readout.text === Math.ceil(r1) + "s" || readout.text === Math.ceil(r1 + 0.1) + "s", `readout "${readout.text}" vs remaining ${r1.toFixed(2)}`)
+    check(timerReadoutShown() === Math.ceil(r1) + "s" || timerReadoutShown() === Math.ceil(r1 + 0.1) + "s", `readout "${timerReadoutShown()}" vs remaining ${r1.toFixed(2)}`)
 
     // Cross 10 s via the real tick
     m.debugSetTimerRemaining(11)
     await waitFor(() => m.getTimerState() === "almost", 3000, "almost state (crossing 10 s)")
     await sleep(200)
     const almostColor = readout.textFill.color
-    log(`almost: remaining=${m.getTimerRemaining().toFixed(2)} state=${m.getTimerState()} mode=${m.getTimerMode()} readout="${readout.text}" status="${status.text}" readoutColor=${fmtColor(almostColor)}`)
+    log(`almost: remaining=${m.getTimerRemaining().toFixed(2)} state=${m.getTimerState()} mode=${m.getTimerMode()} readout="${timerReadoutShown()}" status="${norm(status.text)}" readoutColor=${fmtColor(almostColor)}`)
     check(m.getTimerRemaining() <= 10.01, "entered almost above 10 s")
-    check(status.text === "ALMOST!", `status "${status.text}"`)
+    check(norm(status.text) === "ALMOST!", `status "${norm(status.text)}"`)
     check(colorClose(almostColor, CHILI), `readout color ${fmtColor(almostColor)} is not chili red ${fmtColor(CHILI)}`)
     check(colorClose(status.textFill.color, CHILI), `status color ${fmtColor(status.textFill.color)} not chili red`)
 
@@ -61,9 +62,10 @@ export class CC3TimerScenario extends Scenario {
     const audioPlaying = audio ? audio.isPlaying() : false
     await sleep(150)
     const doneColor = readout.textFill.color
-    log(`done: state=${m.getTimerState()} readout="${readout.text}" status="${status.text}" readoutColor=${fmtColor(doneColor)} chimeDelta=${m.getChimePlayCount() - chimeBefore} audioPlayingRightAfter=${audioPlaying} audioTrack=${audio && audio.audioTrack ? audio.audioTrack.name : "none"}`)
-    check(readout.text === "DONE", `readout "${readout.text}"`)
-    check(status.text === "PINCH > NEXT", `status "${status.text}"`)
+    log(`done: state=${m.getTimerState()} readout="${timerReadoutShown()}" status="${norm(status.text)}" readoutColor=${fmtColor(doneColor)} chimeDelta=${m.getChimePlayCount() - chimeBefore} audioPlayingRightAfter=${audioPlaying} audioTrack=${audio && audio.audioTrack ? audio.audioTrack.name : "none"}`)
+    check(timerReadoutShown() === "DONE", `readout "${timerReadoutShown()}"`)
+    check(m.getTimerReadout() === "DONE", `getTimerReadout() "${m.getTimerReadout()}"`)
+    check(norm(status.text) === "PINCH > NEXT", `status "${norm(status.text)}"`)
     check(colorClose(doneColor, LIME), `readout color ${fmtColor(doneColor)} is not lime ${fmtColor(LIME)}`)
     check(m.getChimePlayCount() - chimeBefore === 1, `chime count delta=${m.getChimePlayCount() - chimeBefore}`)
 

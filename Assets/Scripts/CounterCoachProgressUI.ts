@@ -1,7 +1,7 @@
 // CounterCoachProgressUI.ts — recipe progress panel (passive view).
-// Stacked 8.5 x 9.5 cm card (resize pass): red pixel heart, recipe title wrapped to two lines,
+// Stacked 8.5 x 12 cm card (design pass 2): red pixel heart, recipe title on two lines,
 // one row of tall step blocks (done = lime, current = orange, todo = dim outline),
-// then "STEP n/t" and "d DONE", each on its own line.
+// then "STEP" / "n/t" (two explicit lines, orange) and "d DONE" (one line, dim).
 // Renders only what is pushed via setProgress / setAllDone; holds no domain state.
 
 import {FlexAlign, FlexDirection, FlexJustify} from "UIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexTypes"
@@ -25,17 +25,20 @@ import {
 } from "./UIKitHelpers"
 
 const PANEL_W = 8.5
-const PANEL_H = 9.5
+const PANEL_H = 12
 const OUTLINE_W = 0.15
 const DEFAULT_PADDING = 0.55
 const DEFAULT_BLOCK_H = 1.2
 const DEFAULT_BLOCK_GAP = 0.2
-// Silkscreen Bold 44: cap ~0.70 cm, advance ~0.79 cm/char -> "SCRAMBLED" (9 chars) ~7.1 cm fits the 7.4 cm box.
-const DEFAULT_TITLE_SIZE = 40 // Silkscreen Bold: "SCRAMBLED" (9 chars, measured ~0.0193 cm/size/char) = ~7.0 cm < 7.4 cm box; cap ~0.62 cm
-// Press Start 2P 34: cap ~0.74 cm, advance 0.85 cm/char -> "STEP 2/5" (8 chars) = 6.8 cm.
-const DEFAULT_NUMBER_SIZE = 34
-const TODO_BORDER = 0.15 // todo blocks: thick full-opacity #FAFAFA outline
-const TODO_FILL = new vec4(0.98, 0.98, 0.98, 0.08) // very faint fill so empty blocks still read
+// Silkscreen Bold 40: cap 0.0155*40 = 0.62 cm, advance 0.0193*40 = 0.77 cm/char ->
+// "SCRAMBLED" (9 chars) = ~6.95 cm < 7.4 cm box. 40 is the max that fits.
+const TITLE_SIZE = 40
+// Press Start 2P 46: cap 0.0197*46 = ~0.9 cm, advance 0.022*46 = ~1.0 cm/char ->
+// "STEP" / "2/5" (4 chars max per line) = ~4.0 cm; "1 DONE" (6 chars) = ~6.1 cm < 7.4 cm.
+const NUMBER_SIZE = 38 // Press Start 2P, cap ~0.75 cm; "STEP 2/5" on one line = 4 + 3 chars x 0.84 cm + 0.8 gap = 6.7 cm < 7.4
+const TODO_FILL = new vec4(0.98, 0.98, 0.98, 0.02) // effectively invisible; non-zero so the state reads as "faint white"
+const TODO_OUTLINE = new vec4(0.98, 0.98, 0.98, 1) // #FAFAFA full opacity
+const TODO_BORDER = 0.2 // todo blocks: thick full-opacity outline (reads on bright backgrounds)
 const DEFAULT_POP_SCALE = 1.15
 const POP_SEC = 0.25
 const FADE_SEC = 0.3
@@ -43,11 +46,10 @@ const MAX_STEPS = 8
 const DEFAULT_STEPS = 5
 const EM_CM_PER_SIZE = 0.025
 const LINE_EM = 1.25
-const TITLE_BOX_H = 2.8 // two wrapped title lines at size 44
-const LABEL_ROW_H = 1.1 // one Press Start 2P line at size 34
+const TITLE_BOX_H = 2.5 // two title lines at size 40 (2 x 40 x 0.025 x 1.25)
 
 type BlockState = "done" | "current" | "todo"
-type Block = {slot: SceneObject; vis: SceneObject; rect: RoundedRectangle; popT: number}
+type Block = {slot: SceneObject; vis: SceneObject; rect: RoundedRectangle; outline: SceneObject; popT: number}
 
 const HEART_ROWS = [".RR.RR.", "RRRRRRR", "RRRRRRR", ".RRRRR.", "..RRR..", "...R..."]
 const HEART_CELL = 0.13 // 7 x 6 cells -> 0.91 x 0.78 cm
@@ -75,12 +77,12 @@ export class CounterCoachProgressUI extends BaseScriptComponent {
   @input
   @widget(new ColorWidget())
   @hint("Border of not-yet-reached step blocks")
-  outlineColor: vec4 = new vec4(0.98, 0.98, 0.98, 1)
+  outlineColor: vec4 = new vec4(1, 1, 1, 1)
 
   @input
   @widget(new ColorWidget())
   @hint("Secondary text color (the DONE counter)")
-  dimTextColor: vec4 = new vec4(0.98, 0.98, 0.98, 0.55)
+  dimTextColor: vec4 = new vec4(1, 1, 1, 0.85)
 
   @input
   @widget(new ColorWidget())
@@ -90,14 +92,6 @@ export class CounterCoachProgressUI extends BaseScriptComponent {
   @input
   @hint("Peak scale of the pop when a block becomes done")
   popScale: number = DEFAULT_POP_SCALE
-
-  @input
-  @hint("Title text size (font size, not cm; 44 ~ 0.7 cm caps)")
-  titleTextSize: number = DEFAULT_TITLE_SIZE
-
-  @input
-  @hint("STEP / DONE text size (font size, not cm; 34 ~ 0.75 cm caps)")
-  numberTextSize: number = DEFAULT_NUMBER_SIZE
 
   @input
   @hint("Block height in cm")
@@ -121,6 +115,10 @@ export class CounterCoachProgressUI extends BaseScriptComponent {
   @hint("Override for the number font (default Press Start 2P)")
   fontNumber: Font
 
+  // ---- code-authoritative text sizes (font size units, not cm) ----
+  private titleTextSize: number = TITLE_SIZE
+  private numberTextSize: number = NUMBER_SIZE
+
   // ---- logical state (works before build) ----
   private currentStep = 1
   private totalSteps = DEFAULT_STEPS
@@ -136,7 +134,8 @@ export class CounterCoachProgressUI extends BaseScriptComponent {
   private blockRowFlex: FlexLayout = null
   private blocks: Block[] = []
   private prevStates: BlockState[] = null
-  private leftLabel: Text = null
+  private leftLabel: Text = null // line 2: "n/t" (or "t/t" when all done)
+  private stepWord: Text = null // line 1: "STEP" (blank when all done)
   private rightLabel: Text = null
   private titleText: Text = null
   private vg: VisibilityGroup = null
@@ -153,12 +152,10 @@ export class CounterCoachProgressUI extends BaseScriptComponent {
     this.title = strOr(this.title, "SCRAMBLED EGGS")
     this.doneColor = colorOr(this.doneColor, new vec4(0.773, 0.878, 0.388, 1))
     this.currentColor = colorOr(this.currentColor, new vec4(1.0, 0.624, 0.11, 1))
-    this.outlineColor = colorOr(this.outlineColor, new vec4(0.98, 0.98, 0.98, 1))
-    this.dimTextColor = colorOr(this.dimTextColor, new vec4(0.98, 0.98, 0.98, 0.55))
+    this.outlineColor = colorOr(this.outlineColor, new vec4(1, 1, 1, 1))
+    this.dimTextColor = colorOr(this.dimTextColor, new vec4(1, 1, 1, 0.85))
     this.heartColor = colorOr(this.heartColor, new vec4(1.0, 0.31, 0.353, 1))
     this.popScale = numOr(this.popScale, DEFAULT_POP_SCALE)
-    this.titleTextSize = numOr(this.titleTextSize, DEFAULT_TITLE_SIZE)
-    this.numberTextSize = numOr(this.numberTextSize, DEFAULT_NUMBER_SIZE)
     this.blockHeight = numOr(this.blockHeight, DEFAULT_BLOCK_H)
     this.blockGap = numOr(this.blockGap, DEFAULT_BLOCK_GAP)
     this.padding = numOr(this.padding, DEFAULT_PADDING)
@@ -215,8 +212,8 @@ export class CounterCoachProgressUI extends BaseScriptComponent {
 
     const pad = this.padding > 0 ? this.padding : DEFAULT_PADDING
     this.innerW = PANEL_W - 2 * pad
-    const titleSize = this.titleTextSize > 0 ? this.titleTextSize : DEFAULT_TITLE_SIZE
-    const numSize = this.numberTextSize > 0 ? this.numberTextSize : DEFAULT_NUMBER_SIZE
+    const titleSize = this.titleTextSize > 0 ? this.titleTextSize : TITLE_SIZE
+    const numSize = this.numberTextSize > 0 ? this.numberTextSize : NUMBER_SIZE
     const blockH = this.blockHeight > 0 ? this.blockHeight : DEFAULT_BLOCK_H
 
     const titleFont = this.fontTitle ? this.fontTitle : tryRequireAsset<Font>(CC_FONT_PATHS.silkscreenBold)
@@ -249,7 +246,7 @@ export class CounterCoachProgressUI extends BaseScriptComponent {
     makeItem(heart, {w: hw, h: hh})
 
     // Row 2: title wrapped inside a fixed-width box (two lines)
-    const titleH = Math.max(TITLE_BOX_H, 2 * titleSize * EM_CM_PER_SIZE * LINE_EM + 0.05)
+    const titleH = Math.max(TITLE_BOX_H, 2 * titleSize * EM_CM_PER_SIZE * LINE_EM)
     const titleSo = makeChild("Title", body)
     makeItem(titleSo, {w: this.innerW, h: titleH})
     this.titleText = makeText(titleSo, this.titleLines(), {
@@ -274,25 +271,56 @@ export class CounterCoachProgressUI extends BaseScriptComponent {
     })
     this.rebuildBlocks(this.totalSteps)
 
-    // Rows 4 + 5: "STEP n/t" (orange) and "d DONE" (dim white), each on its own line
-    const labelH = Math.max(LABEL_ROW_H, numSize * EM_CM_PER_SIZE * LINE_EM + 0.05)
-    const leftSo = makeChild("StepLabel", body)
-    makeItem(leftSo, {w: this.innerW, h: labelH})
+    // Row 4a/4b: "STEP" and "n/t" as two separate Texts, each in its own FlexItem
+    // (one Text with a newline overlapped: Press Start 2P's line advance is shorter than its glyph box).
+    const capCm = numSize * 0.0197 // live-measured Press Start 2P cap height per size unit
+    const numLineH = Math.max(1.2, capCm * 1.35)
+    // One visual line "STEP 2/5": StepWord and StepLabel side by side in a row (tests read StepLabel = "n/t").
+    const advCm = numSize * 0.022 // live-measured Press Start 2P advance per char
+    const rowGap = advCm
+    const wordW = 4 * advCm + 0.1
+    const stepRow = makeChild("StepRow", body)
+    makeItem(stepRow, {w: this.innerW, h: numLineH})
+    const stepRowFlex = makeFlex(stepRow, {
+      direction: FlexDirection.Row,
+      width: this.innerW,
+      height: numLineH,
+      justify: FlexJustify.Start,
+      align: FlexAlign.Center,
+      gap: rowGap
+    })
+    const wordSo = makeChild("StepWord", stepRow)
+    makeItem(wordSo, {w: wordW, h: numLineH})
+    this.stepWord = makeText(wordSo, "STEP", {
+      size: numSize,
+      color: this.currentColor,
+      font: numFont,
+      align: HorizontalAlignment.Left,
+      valign: VerticalAlignment.Center,
+      wrap: false
+    })
+    const leftSo = makeChild("StepLabel", stepRow)
+    makeItem(leftSo, {w: this.innerW - wordW - rowGap, h: numLineH})
     this.leftLabel = makeText(leftSo, "", {
       size: numSize,
       color: this.currentColor,
       font: numFont,
       align: HorizontalAlignment.Left,
-      valign: VerticalAlignment.Center
+      valign: VerticalAlignment.Center,
+      wrap: false
     })
+    stepRowFlex.refreshChildren()
+    // Row 5: "d DONE" (dim white, one line)
+    const doneH = numLineH
     const rightSo = makeChild("DoneLabel", body)
-    makeItem(rightSo, {w: this.innerW, h: labelH})
+    makeItem(rightSo, {w: this.innerW, h: doneH})
     this.rightLabel = makeText(rightSo, "", {
       size: numSize,
       color: this.dimTextColor,
       font: numFont,
       align: HorizontalAlignment.Left,
-      valign: VerticalAlignment.Center
+      valign: VerticalAlignment.Center,
+      wrap: false
     })
 
     col.refreshChildren()
@@ -332,13 +360,35 @@ export class CounterCoachProgressUI extends BaseScriptComponent {
       const slot = makeChild("Block" + i, this.blockRow)
       makeItem(slot, {w: w, h: blockH})
       const vis = makeChild("Block" + i + "_vis", slot)
-      const rect = makeRect(vis, w, blockH, {fill: TODO_FILL, border: this.outlineColor, borderSize: TODO_BORDER})
-      this.blocks.push({slot: slot, vis: vis, rect: rect, popT: -1})
+      // State rect on BlockN_vis (LEAF cc2 reads it: done/current = solid fill, border off;
+      // todo = border on, outline colour, near-zero fill).
+      const rect = makeRect(vis, w, blockH, {fill: TODO_FILL, border: TODO_OUTLINE, borderSize: TODO_BORDER})
+      // Todo outline: 4 opaque bars. A RoundedRectangle with a transparent fill drops its border
+      // (fill alpha also scales the border via the material / VisibilityGroup baseline), so the
+      // outline is drawn as solid geometry instead.
+      const outline = makeChild("Outline", vis, 0.05)
+      this.makeOutlineBars(outline, w, blockH, TODO_BORDER, TODO_OUTLINE)
+      this.blocks.push({slot: slot, vis: vis, rect: rect, outline: outline, popT: -1})
     }
     this.blockRowFlex.refreshChildren()
     if (this.vg) {
       this.vg.refresh()
       this.applyOpacity()
+    }
+  }
+
+  /** Four opaque bars forming a w x h outline of thickness t, centred on `parent`. */
+  private makeOutlineBars(parent: SceneObject, w: number, h: number, t: number, color: vec4): void {
+    const bars: [string, number, number, number, number][] = [
+      ["Top", 0, h / 2 - t / 2, w, t],
+      ["Bottom", 0, -h / 2 + t / 2, w, t],
+      ["Left", -w / 2 + t / 2, 0, t, h - 2 * t],
+      ["Right", w / 2 - t / 2, 0, t, h - 2 * t]
+    ]
+    for (const [name, x, y, bw, bh] of bars) {
+      const so = makeChild(name, parent)
+      so.getTransform().setLocalPosition(new vec3(x, y, 0))
+      makeRect(so, bw, bh, {fill: color})
     }
   }
 
@@ -373,14 +423,17 @@ export class CounterCoachProgressUI extends BaseScriptComponent {
       if (s === "done") {
         b.rect.backgroundColor = this.doneColor
         b.rect.border = false
+        b.outline.enabled = false
       } else if (s === "current") {
         b.rect.backgroundColor = this.currentColor
         b.rect.border = false
+        b.outline.enabled = false
       } else {
         b.rect.backgroundColor = TODO_FILL
         b.rect.border = true
         b.rect.borderSize = TODO_BORDER
-        b.rect.borderColor = this.outlineColor
+        b.rect.borderColor = TODO_OUTLINE
+        b.outline.enabled = true
       }
       if (this.prevStates && s === "done" && this.prevStates[i] !== "done") {
         b.popT = 0
@@ -391,8 +444,12 @@ export class CounterCoachProgressUI extends BaseScriptComponent {
     if (this.leftLabel) {
       this.leftLabel.text = this.allDone
         ? this.totalSteps + "/" + this.totalSteps
-        : "STEP " + this.currentStep + "/" + this.totalSteps
+        : this.currentStep + "/" + this.totalSteps
       this.leftLabel.textFill.color = this.currentColor
+    }
+    if (this.stepWord) {
+      this.stepWord.text = this.allDone ? "" : "STEP"
+      this.stepWord.textFill.color = this.currentColor
     }
     if (this.rightLabel) {
       this.rightLabel.text = (this.allDone ? this.totalSteps : this.doneCount) + " DONE"

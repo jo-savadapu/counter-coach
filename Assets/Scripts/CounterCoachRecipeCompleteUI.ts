@@ -61,7 +61,7 @@ const INNER_W = 23.5 // usable text width inside the 25 cm card
 const TITLE_H = 2.2 // Silkscreen 70: line ~1.25 em = 2.19 cm
 const SUBTITLE_H = 2.1 // Pixelify 66: line ~2.06 cm
 const STATS_H = 0.9 // Press Start 2P 28: line ~0.875 cm
-const HINT_W = 22.8
+const HINT_W = 23.4
 const HINT_H = 2.0
 const TRIGGER_DEBOUNCE = 0.35
 
@@ -77,7 +77,7 @@ const DEF_FADE = 0.3
 const DEF_TITLE_SIZE = 70
 const DEF_SUBTITLE_SIZE = 66
 const DEF_STATS_SIZE = 28
-const DEF_HINT_SIZE = 62
+const DEF_HINT_SIZE = 58 // Silkscreen Bold cap ~0.9 cm; 19 chars x 0.0193 x 58 = 21.3 cm < 23.4 pill
 
 @component
 export class CounterCoachRecipeCompleteUI extends BaseScriptComponent implements SlotCard {
@@ -272,7 +272,8 @@ export class CounterCoachRecipeCompleteUI extends BaseScriptComponent implements
     // Inner card: panel fill + white outline (backing), content column above it.
     const card = makeChild("Card", mid)
     makeItem(card, {w: CARD_W, h: CARD_H})
-    makeRect(card, CARD_W, CARD_H, {fill: CC_COLORS.panelFill, border: CC_COLORS.white, borderSize: CARD_OUTLINE})
+    // Fill lives on its own unmanaged child: a Shape on the Flex-managed card node did not render.
+    makeRect(makeChild("CardFill", card, Z_BACKING), CARD_W, CARD_H, {fill: CC_COLORS.panelFill, border: CC_COLORS.white, borderSize: CARD_OUTLINE})
     this.buildCardColumn(card, fTitle, fBody, fNum, fHint)
 
     const right = makeDots(mid, "RightDots", V_DOTS, DOT, DOT_GAP, this.borderColor, true)

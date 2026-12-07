@@ -1,8 +1,9 @@
 /**
- * CounterCoachStoveTimerUI — passive stove-timer panel (8.5 x 15 cm) built under StoveTimerRoot.
- * Vertical centred column: "STOVE TIMER" (wrapped, 2 lines) / pixel tomato dial (makePixelGlyph)
+ * CounterCoachStoveTimerUI — passive stove-timer panel (8.5 x 17 cm) built under StoveTimerRoot.
+ * Vertical centred column: "STOVE"/"TIMER" (explicit line break) / pixel tomato dial (makePixelGlyph)
  * whose interior cells show the remaining-time wedge (orange = remaining, tomato = elapsed, measured
- * clockwise from 12 o'clock) / big readout ("45s" / "DONE") / status line (wrapped, 2 lines).
+ * clockwise from 12 o'clock) / readout row (big digits + small "s" suffix, bottom-aligned; "DONE" in
+ * done mode) / status (one word per line, "PINCH >" kept together).
  * Done mode: lime dial + gentle pulse (the glyph is unmanaged inside a fixed FlexItem cell).
  * Passive: renders what Main pushes through setTimer (called every frame; only changed values are
  * written). Holds no countdown/domain state. Starts hidden (root stays enabled, Content hidden).
@@ -25,33 +26,39 @@ import {
   PixelRun
 } from "./UIKitHelpers"
 import {RoundedRectangle, RoundedRectBlendMode} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
+import {FlexLayout} from "UIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexLayout"
+import {FlexItem} from "UIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexItem"
 import {FlexAlign, FlexDirection, FlexJustify} from "UIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexTypes"
 import {VisibilityGroup} from "UIKit.lspkg/Scripts/Utility/VisibilityGroup"
 
 type TimerMode = "running" | "almost" | "done"
 
 const PANEL_W = 8.5
-const PANEL_H = 15
+const PANEL_H = 17
 const PAD = 0.5
 const BORDER = 0.15
 const INNER_W = PANEL_W - 2 * PAD // 7.5 cm text boxes
-const INNER_H = PANEL_H - 2 * PAD // 14 cm column
-const TITLE_H = 3.4 // 2 lines of Silkscreen Bold 54 (line ~1.69 cm)
-const READOUT_H = 2.5 // Press Start 2P 100: cap ~2.2 cm
-const STATUS_H = 3.4 // 2 lines of Silkscreen 54
+const INNER_H = PANEL_H - 2 * PAD // 16 cm column
+const TITLE_H = 1.4 // one line of Silkscreen Bold 34
+const READOUT_H = 3.3 // Press Start 2P 127: cap ~2.5 cm
+const STATUS_H = 1.4 // one line of Silkscreen Bold 32
+const PS2P_ADV = 0.022 // Press Start 2P advance, cm per char per size unit (live-measured)
 const GRID = 15
 const GRID_CX = 7
 const GRID_CY = 8
 const TWO_PI = Math.PI * 2
 
+// Text sizes are code-authoritative (resize pass 2): font units, not cm.
+const TITLE_SIZE = 34 // Silkscreen Bold cap ~0.53 cm; "STOVE TIMER" one line = 11 x 0.66 = 7.2 cm <= 7.5
+const DIGITS_SIZE = 127 // Press Start 2P cap ~2.5 cm; "60" = 2 x 2.79 = 5.6 cm
+const SUFFIX_SIZE = 61 // Press Start 2P cap ~1.2 cm; "s" = 1.34 cm (digits + suffix ~6.95 cm)
+const DONE_SIZE = 85 // "DONE" = 4 x 1.87 = 7.48 cm
+const STATUS_SIZE = 32 // Silkscreen Bold cap ~0.5 cm; "EGGS SETTING" / "PINCH > NEXT" one line = 12 x 0.62 = 7.4 cm <= 7.5
+
 const DEF_FADE = 0.3
 const DEF_PULSE_SCALE = 1.06
 const DEF_PULSE_PERIOD = 1.2
 const DEF_CELL = 0.3 // 15 x 0.3 = 4.5 cm dial
-const DEF_TITLE = 54 // Silkscreen Bold cap ~0.86 cm, ~0.97 cm/char -> "STOVE" / "TIMER"
-const DEF_READOUT = 100 // Press Start 2P cap ~2.2 cm; "60s" = 3 x 2.5 = 7.5 cm (max that fits)
-const DEF_READOUT_DONE = 75 // "DONE" = 4 x 1.875 = 7.5 cm
-const DEF_STATUS = 54 // Silkscreen cap ~0.86 cm, wrapped to 2 lines
 
 type WedgeCell = {rect: RoundedRectangle; ang: number}
 
@@ -109,23 +116,7 @@ export class CounterCoachStoveTimerUI extends BaseScriptComponent {
   dialCell: number = DEF_CELL
 
   @input
-  @hint("'STOVE TIMER' text size (font units; 54 = ~0.86 cm cap, wraps to 2 lines in 7.5 cm)")
-  titleSize: number = DEF_TITLE
-
-  @input
-  @hint("Numeric readout ('45s') text size (font units; 100 = ~2.2 cm cap, max that fits '60s' in 7.5 cm)")
-  readoutSize: number = DEF_READOUT
-
-  @input
-  @hint("Readout text size in 'done' mode ('DONE', 4 chars; 75 fits 7.5 cm)")
-  readoutDoneSize: number = DEF_READOUT_DONE
-
-  @input
-  @hint("Status line text size (font units; 54 = ~0.86 cm cap, wraps to 2 lines in 7.5 cm)")
-  statusSize: number = DEF_STATUS
-
-  @input
-  @hint("Header label")
+  @hint("Header label (spaces become line breaks: 'STOVE' / 'TIMER')")
   titleText: string = "STOVE TIMER"
 
   @input
@@ -135,12 +126,12 @@ export class CounterCoachStoveTimerUI extends BaseScriptComponent {
 
   @input
   @allowUndefined
-  @hint("Optional font override for the readout (default Press Start 2P)")
+  @hint("Optional font override for the readout digits + suffix (default Press Start 2P)")
   fontReadout: Font
 
   @input
   @allowUndefined
-  @hint("Optional font override for the status line (default Silkscreen)")
+  @hint("Optional font override for the status line (default Silkscreen Bold)")
   fontStatus: Font
 
   // ---- pushed state (valid before build) ----
@@ -157,13 +148,18 @@ export class CounterCoachStoveTimerUI extends BaseScriptComponent {
   private dialRoot: SceneObject | null = null // unmanaged glyph inside the DialCell FlexItem (pulse target)
   private wedgeCells: WedgeCell[] = []
   private wedgeAngles: number[] = []
-  private readoutText: Text | null = null
+  private readoutRow: FlexLayout | null = null
+  private digitsItem: FlexItem | null = null
+  private digitsText: Text | null = null
+  private suffixSo: SceneObject | null = null
+  private suffixText: Text | null = null
   private statusText: Text | null = null
   private vg: VisibilityGroup | null = null
 
   // ---- paint caches (only write on change) ----
   private paintedMode = ""
-  private paintedReadout = ""
+  private paintedDigits = ""
+  private paintedDigitsW = -1
   private paintedStatus = ""
   private paintedK = -1
   private paintedDialMode = ""
@@ -187,10 +183,6 @@ export class CounterCoachStoveTimerUI extends BaseScriptComponent {
     this.pulseScale = numOr(this.pulseScale, DEF_PULSE_SCALE)
     this.pulsePeriodSec = numOr(this.pulsePeriodSec, DEF_PULSE_PERIOD)
     this.dialCell = numOr(this.dialCell, DEF_CELL)
-    this.titleSize = numOr(this.titleSize, DEF_TITLE)
-    this.readoutSize = numOr(this.readoutSize, DEF_READOUT)
-    this.readoutDoneSize = numOr(this.readoutDoneSize, DEF_READOUT_DONE)
-    this.statusSize = numOr(this.statusSize, DEF_STATUS)
     this.titleText = strOr(this.titleText, "STOVE TIMER")
   }
 
@@ -251,7 +243,7 @@ export class CounterCoachStoveTimerUI extends BaseScriptComponent {
 
     const titleFont = this.fontTitle ? this.fontTitle : tryRequireAsset<Font>(CC_FONT_PATHS.silkscreenBold)
     const readoutFont = this.fontReadout ? this.fontReadout : tryRequireAsset<Font>(CC_FONT_PATHS.pressStart)
-    const statusFont = this.fontStatus ? this.fontStatus : tryRequireAsset<Font>(CC_FONT_PATHS.silkscreen)
+    const statusFont = this.fontStatus ? this.fontStatus : tryRequireAsset<Font>(CC_FONT_PATHS.silkscreenBold)
 
     const content = makeChild("Content", root)
     this.content = content
@@ -265,7 +257,7 @@ export class CounterCoachStoveTimerUI extends BaseScriptComponent {
     })
     this.panel.blendMode = RoundedRectBlendMode.Normal
 
-    // Content layer: centred Column[title, dial cell, readout, status].
+    // Content layer: centred Column[title, dial cell, readout row, status].
     const cell = this.dialCell > 0 ? this.dialCell : DEF_CELL
     const dialSize = GRID * cell
     const used = TITLE_H + dialSize + READOUT_H + STATUS_H
@@ -284,13 +276,13 @@ export class CounterCoachStoveTimerUI extends BaseScriptComponent {
 
     const titleSo = makeChild("Title", colSo)
     makeItem(titleSo, {w: INNER_W, h: TITLE_H})
-    makeText(titleSo, this.titleText ? this.titleText : "STOVE TIMER", {
-      size: this.titleSize > 0 ? this.titleSize : DEF_TITLE,
+    makeText(titleSo, (this.titleText ? this.titleText : "STOVE TIMER"), {
+      size: TITLE_SIZE,
       color: CC_COLORS.white,
       font: titleFont,
       align: HorizontalAlignment.Center,
       valign: VerticalAlignment.Center,
-      wrap: true
+      wrap: false
     })
 
     // Fixed FlexItem cell; the glyph inside is unmanaged so the done pulse can scale it freely.
@@ -329,25 +321,53 @@ export class CounterCoachStoveTimerUI extends BaseScriptComponent {
     this.wedgeCells.sort((p, q) => p.ang - q.ang)
     for (let i = 0; i < this.wedgeCells.length; i++) this.wedgeAngles.push(this.wedgeCells[i].ang)
 
+    // Readout row: centred Row[digits, "s" suffix]. Both items share the row height and both
+    // Texts are bottom-aligned, so the two Press Start baselines line up.
     const readoutSo = makeChild("Readout", colSo)
     makeItem(readoutSo, {w: INNER_W, h: READOUT_H})
-    this.readoutText = makeText(readoutSo, "", {
-      size: this.readoutSize > 0 ? this.readoutSize : DEF_READOUT,
+    const row = makeFlex(readoutSo, {
+      direction: FlexDirection.Row,
+      width: INNER_W,
+      height: READOUT_H,
+      justify: FlexJustify.Center,
+      align: FlexAlign.End
+    })
+    this.readoutRow = row
+
+    const digitsSo = makeChild("Digits", readoutSo)
+    this.paintedDigitsW = this.digitsWidth(2)
+    this.digitsItem = makeItem(digitsSo, {w: this.paintedDigitsW, h: READOUT_H})
+    this.digitsText = makeText(digitsSo, "", {
+      size: DIGITS_SIZE,
       color: this.wedgeColor,
       font: readoutFont,
       align: HorizontalAlignment.Center,
-      valign: VerticalAlignment.Center
+      valign: VerticalAlignment.Bottom,
+      wrap: false
     })
+
+    const suffixSo = makeChild("Suffix", readoutSo)
+    this.suffixSo = suffixSo
+    makeItem(suffixSo, {w: SUFFIX_SIZE * PS2P_ADV + 0.05, h: READOUT_H})
+    this.suffixText = makeText(suffixSo, "s", {
+      size: SUFFIX_SIZE,
+      color: this.wedgeColor,
+      font: readoutFont,
+      align: HorizontalAlignment.Left,
+      valign: VerticalAlignment.Bottom,
+      wrap: false
+    })
+    row.refreshChildren()
 
     const statusSo = makeChild("Status", colSo)
     makeItem(statusSo, {w: INNER_W, h: STATUS_H})
     this.statusText = makeText(statusSo, "", {
-      size: this.statusSize > 0 ? this.statusSize : DEF_STATUS,
+      size: STATUS_SIZE,
       color: CC_COLORS.dimWhite,
       font: statusFont,
       align: HorizontalAlignment.Center,
       valign: VerticalAlignment.Center,
-      wrap: true
+      wrap: false
     })
 
     col.refreshChildren()
@@ -401,6 +421,25 @@ export class CounterCoachStoveTimerUI extends BaseScriptComponent {
 
   // ================= Paint (change-gated) =================
 
+  /** One word per line; a symbol-only token (e.g. ">") stays on the previous word's line. */
+  private breakWords(str: string): string {
+    const parts = str.split(" ")
+    const lines: string[] = []
+    for (let i = 0; i < parts.length; i++) {
+      const w = parts[i]
+      if (w.length === 0) continue
+      const symbolOnly = !/[A-Za-z0-9]/.test(w)
+      if (symbolOnly && lines.length > 0) lines[lines.length - 1] += " " + w
+      else lines.push(w)
+    }
+    return lines.join("\n")
+  }
+
+  /** Digits box width (cm) for n Press Start chars at DIGITS_SIZE, plus a hair of slack. */
+  private digitsWidth(n: number): number {
+    return Math.max(1, n) * DIGITS_SIZE * PS2P_ADV + 0.05
+  }
+
   private formatReadout(): string {
     if (this.mode === "done") return "DONE"
     return Math.ceil(this.remaining) + "s"
@@ -414,34 +453,45 @@ export class CounterCoachStoveTimerUI extends BaseScriptComponent {
 
   private applyState(): void {
     if (!this.built) return
-    const modeChanged = this.paintedMode !== this.mode
+    const done = this.mode === "done"
 
-    if (modeChanged) {
+    if (this.paintedMode !== this.mode) {
       this.paintedMode = this.mode
+      const c = this.modeColor()
       if (this.panel) {
-        this.panel.borderColor = this.mode === "running" ? CC_COLORS.white : this.modeColor()
+        this.panel.borderColor = this.mode === "running" ? CC_COLORS.white : c
       }
-      if (this.readoutText) {
-        this.readoutText.textFill.color = this.modeColor()
-        // "DONE" (4 chars) needs a smaller size than "60s" (3 chars) to fit the 7.5 cm box.
-        const done = this.mode === "done"
-        const sz = done ? this.readoutDoneSize : this.readoutSize
-        this.readoutText.size = sz > 0 ? sz : done ? DEF_READOUT_DONE : DEF_READOUT
+      if (this.digitsText) {
+        this.digitsText.textFill.color = c
+        // "DONE" (4 chars) uses a smaller size to fit the 7.5 cm box; the suffix hides.
+        this.digitsText.size = done ? DONE_SIZE : DIGITS_SIZE
+      }
+      if (this.suffixText) this.suffixText.textFill.color = c
+      if (this.suffixSo && this.suffixSo.enabled === done) {
+        // Disabled children are skipped by FlexLayout discovery -> "DONE" centres alone.
+        this.suffixSo.enabled = !done
+        if (this.readoutRow) this.readoutRow.refreshChildren()
       }
       if (this.statusText) {
-        this.statusText.textFill.color = this.mode === "running" ? CC_COLORS.dimWhite : this.modeColor()
+        this.statusText.textFill.color = this.mode === "running" ? CC_COLORS.dimWhite : c
       }
-      this.pulsing = this.mode === "done"
+      this.pulsing = done
       if (!this.pulsing) {
         this.pulseT = 0
         this.setDialScale(1)
       }
     }
 
-    const readout = this.formatReadout()
-    if (readout !== this.paintedReadout && this.readoutText) {
-      this.paintedReadout = readout
-      this.readoutText.text = readout
+    const digits = done ? "DONE" : "" + Math.ceil(this.remaining)
+    if (digits !== this.paintedDigits && this.digitsText) {
+      this.paintedDigits = digits
+      this.digitsText.text = digits
+      // Digits box tracks the char count (changes only at the 100/10 s boundaries and on done).
+      const w = done ? INNER_W : this.digitsWidth(digits.length)
+      if (w !== this.paintedDigitsW && this.digitsItem) {
+        this.paintedDigitsW = w
+        this.digitsItem.overrideWidth = w
+      }
     }
 
     if (this.status !== this.paintedStatus && this.statusText) {
@@ -501,7 +551,7 @@ export class CounterCoachStoveTimerUI extends BaseScriptComponent {
   /** Clears paint caches so the next applyState rewrites every color/text. */
   private repaintAll(): void {
     this.paintedMode = ""
-    this.paintedReadout = ""
+    this.paintedDigits = ""
     this.paintedStatus = ""
     this.paintedK = -1
     this.paintedDialMode = ""

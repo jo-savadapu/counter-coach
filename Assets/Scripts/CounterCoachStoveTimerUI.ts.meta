@@ -38,13 +38,9 @@
     fontTitle: false
     pulsePeriodSec: false
     pulseScale: false
-    readoutDoneSize: false
-    readoutSize: false
     ringColor: false
     ringDarkColor: false
-    statusSize: false
     stemColor: false
-    titleSize: false
     titleText: false
     tomatoColor: false
     wedgeColor: false
@@ -68,10 +64,6 @@
       pulseScale: !<float> 0.000000
       pulsePeriodSec: !<float> 0.000000
       dialCell: !<float> 0.000000
-      titleSize: !<float> 0.000000
-      readoutSize: !<float> 0.000000
-      readoutDoneSize: !<float> 0.000000
-      statusSize: !<float> 0.000000
       titleText: STOVE TIMER
       fontTitle: !<reference.Font> 00000000-0000-0000-0000-000000000000
       fontReadout: !<reference.Font> 00000000-0000-0000-0000-000000000000
@@ -91,11 +83,7 @@
     - '// @input float pulseScale {"hint":"Done-mode pulse peak scale (1 = no pulse)"}'
     - '// @input float pulsePeriodSec {"hint":"Done-mode pulse period, seconds"}'
     - '// @input float dialCell {"hint":"Dial pixel cell size, cm (15x15 grid; 0.3 = 4.5 cm dial)"}'
-    - "// @input float titleSize {\"hint\":\"'STOVE TIMER' text size (font units; 54 = ~0.86 cm cap, wraps to 2 lines in 7.5 cm)\"}"
-    - "// @input float readoutSize {\"hint\":\"Numeric readout ('45s') text size (font units; 100 = ~2.2 cm cap, max that fits '60s' in 7.5 cm)\"}"
-    - "// @input float readoutDoneSize {\"hint\":\"Readout text size in 'done' mode ('DONE', 4 chars; 75 fits 7.5 cm)\"}"
-    - '// @input float statusSize {"hint":"Status line text size (font units; 54 = ~0.86 cm cap, wraps to 2 lines in 7.5 cm)"}'
-    - '// @input string titleText = "STOVE TIMER" {"hint":"Header label"}'
+    - "// @input string titleText = \"STOVE TIMER\" {\"hint\":\"Header label (spaces become line breaks: 'STOVE' / 'TIMER')\"}"
     - '// @input Asset.Font fontTitle {"hint":"Optional font override for the header (default Silkscreen Bold)"}'
-    - '// @input Asset.Font fontReadout {"hint":"Optional font override for the readout (default Press Start 2P)"}'
-    - '// @input Asset.Font fontStatus {"hint":"Optional font override for the status line (default Silkscreen)"}'
+    - '// @input Asset.Font fontReadout {"hint":"Optional font override for the readout digits + suffix (default Press Start 2P)"}'
+    - '// @input Asset.Font fontStatus {"hint":"Optional font override for the status line (default Silkscreen Bold)"}'
