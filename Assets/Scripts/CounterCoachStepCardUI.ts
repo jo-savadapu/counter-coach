@@ -49,24 +49,27 @@ import {
 
 // ---- Geometry (cm) ----
 const OUTER_W = 26
-const OUTER_H = 18
+const OUTER_H = 13.2 // shrunk to content: inner card 12.2 + 0.5 dotted band top/bottom (same for every step)
 const CARD_W = 25
-const CARD_H = 17
-const CARD_PAD_X = 1.0 // ~1.5 cm from the outer edge (0.5 border band + 1.0); text box 23 cm wide
-const CARD_PAD_Y = 0.5
+const CARD_H = 12.2 // pad 1.0 + top row 1.7 + gap 1.0 + text 4.4 (2 lines) + gap 1.0 + pill 2.1 + pad 1.0
+const CARD_PAD_X = 1.5 // 1.5 cm side padding inside the card; text box 22 cm wide
+const CARD_PAD_Y = 1.0
 const CARD_GAP = 0.6 // minimum gap; column uses SpaceBetween so the hint pill sits on the bottom padding
 const OUTLINE = 0.15
 const DOT = 0.22
 const DOT_GAP = 0.4
 const CORNER = 0.4
-const INNER_W = CARD_W - CARD_PAD_X * 2 // 23
+const INNER_W = CARD_W - CARD_PAD_X * 2 // 22
 const TOP_ROW_H = 1.7
-const STEP_LINES = 3
+const STEP_LINES = 2 // every step balances to 2 lines at size 60 in 23 cm (~31 chars/line)
 const LINE_EM = 1.25
 const EM_CM_PER_SIZE = 0.025
+const LETTER_SPACING_FACTOR = 1.05 // +5% letter spacing
+const STEP_LETTER_SPACING = 0.02 // Text.letterSpacing: measured ~1.75 cm per unit at size 60 -> 0.02 = +0.035 cm (~5% of the 0.69 cm advance)
+const STEP_LINE_SPACING = 1.1 // Text.lineSpacing multiple -> ~1.3x the glyph height
 const PIXELIFY_ADV = 0.0117 // cm per char per size unit (Pixelify SemiBold, mixed text incl. spaces)
 // Vertical budget (17): pad 0.5 + top 1.7 + text 10.3 + pill 2.1 + pad 0.5 = 15.1, leaving 1.9 for the two gaps (>= 0.6 each)
-const HINT_W = 22.2 // "PINCH > NEXT STEP": 17 x 1.24 cm = 21 cm + padding
+const HINT_W = 22 // "PINCH > NEXT STEP": 17 x 1.24 cm = 21 cm + padding (= text box width)
 const HINT_H = 2.1
 const HINT_BORDER = 0.12
 const TAG_W = 5.8 // "TIMED" at 48: 5 x 0.93 cm = 4.6 cm + padding
@@ -76,11 +79,11 @@ const EGG_CELL = 0.1625 // 8 rows -> 1.3 cm
 const EGG_ROWS = ["..OOO..", ".OOOOO.", "OOOOOOO", "OOOOOOO", "OOOOOOO", "OOOOOOO", ".OOOOO.", "..OOO.."]
 
 // ---- Text sizes (font numbers; calibration: 1 em = 0.025 cm per size unit) ----
-const DEF_STEP_SIZE = 95 // Pixelify SemiBold, cap ~1.4 cm; ~21 chars per 23 cm line -> 2-3 balanced lines
+const DEF_STEP_SIZE = 60 // Pixelify SemiBold, cap ~0.9 cm (same as the ghost sub-prompt)
 const DEF_NUMBER_SIZE = 51 // Press Start 2P "STEP 2 OF 5", cap ~1.0 cm; 11 x 1.12 = 12.3 cm
 const DEF_LABEL_SIZE = 64 // Silkscreen Bold hint, cap ~1.0 cm; 17 x 1.24 = 21 cm
 const DEF_TAG_SIZE = 48 // Silkscreen Bold "TIMED", cap ~0.75 cm
-const STEP_TEXT_H = STEP_LINES * LINE_EM * EM_CM_PER_SIZE * DEF_STEP_SIZE // 10.3 cm
+const STEP_TEXT_H = 4.4 // 2 lines x 1.25 em x 0.025 x 60 x lineSpacing 1.1 = 4.1 cm + margin
 
 const DEF_FADE = 0.3
 const DEF_LEAD_LEN = 7
@@ -451,6 +454,13 @@ export class CounterCoachStepCardUI extends BaseScriptComponent implements SlotC
       valign: VerticalAlignment.Top,
       wrap: true
     })
+    // Clean flat type: #FAFAFA, +5% letter spacing, ~1.3x line height, no outline/shadow/background.
+    this.bodyText.textFill.color = new vec4(0.98, 0.98, 0.98, 1)
+    this.bodyText.letterSpacing = STEP_LETTER_SPACING
+    this.bodyText.lineSpacing = STEP_LINE_SPACING
+    if (this.bodyText.outlineSettings) this.bodyText.outlineSettings.enabled = false
+    if (this.bodyText.dropshadowSettings) this.bodyText.dropshadowSettings.enabled = false
+    if (this.bodyText.backgroundSettings) this.bodyText.backgroundSettings.enabled = false
 
     // Hint "button" (lime outline + ~18% lime fill); sized for "PINCH > NEXT STEP" (also fits "PINCH > FINISH")
     const hint = makeChild("HintBox", col)
@@ -537,7 +547,7 @@ export class CounterCoachStepCardUI extends BaseScriptComponent implements SlotC
   /** Display-only: the pushed step text with balanced "\n" breaks. Never stored back into stepText. */
   private displayStepText(): string {
     const size = pos(this.stepTextSize, DEF_STEP_SIZE)
-    const maxChars = Math.max(1, Math.round(INNER_W / (PIXELIFY_ADV * size))) // 19 at size 110
+    const maxChars = Math.max(1, Math.floor(INNER_W / (PIXELIFY_ADV * LETTER_SPACING_FACTOR * size))) // 19 at size 110
     return CounterCoachStepCardUI.balanceLines(this.stepText, maxChars, STEP_LINES)
   }
 

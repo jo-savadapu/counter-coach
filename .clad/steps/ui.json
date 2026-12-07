@@ -4,18 +4,20 @@
   "status": "ok",
   "errors": [],
   "deviations": [
-    "Not visually re-verified: the recompile reset the preview to the ghost and this step cannot pinch."
+    "RecipeComplete kept at 26x18: its content is 13.4 cm tall, which does not fit comfortably in a 12.2 cm inner card. It stays centred at the slot origin.",
+    "Text.letterSpacing scale measured live (10 units gave about 17 cm per char at size 60). The value 0.02 is extrapolated from that to about +5%; it is not captured directly.",
+    "The step card could not be captured after the change (preview resets to the ghost and there is no pinch tool). Line counts are computed from the calibrated advance 0.0117 x 1.05 cm per size unit."
   ],
-  "retries": 6,
+  "retries": 7,
   "files_changed": [
-    "Assets/Scripts/CounterCoachProgressUI.ts"
+    "Assets/Scripts/CounterCoachStepCardUI.ts"
   ],
   "recompile_status": "succeeded",
-  "runtime_log": "Headless Preview refresh: no lens-script errors.",
+  "runtime_log": "Headless Preview refresh: no lens-script errors (one engine W SceneMaterialBatcher info line).",
   "root_sizes_cm": {
     "StepCardRoot": [
       26,
-      18
+      13.2
     ],
     "RecipeCompleteRoot": [
       26,
@@ -37,7 +39,7 @@
   "suggested_local_positions_in_CoachCluster": {
     "StepCardRoot": [
       0,
-      0,
+      2.4,
       0
     ],
     "RecipeCompleteRoot": [
@@ -68,9 +70,9 @@
     "progress_title_SilkscreenBold_40": "~0.62 (SCRAMBLED at 0.9 cm would be 9.9 cm wide, more than the 7.4 cm box)",
     "recipe": "title Silkscreen Bold 70 ~1.09; subtitle Pixelify SemiBold 66 ~0.98; stats Press Start 28 ~0.55; hint Silkscreen Bold 58 ~0.9",
     "ghost": "title Silkscreen Bold 50 ~0.78; sub Pixelify SemiBold 60 ~0.89",
-    "step_text_PixelifySemiBold_95": "~1.4",
     "timer_title_and_status_SilkscreenBold_34_32": "~0.53 / ~0.5",
-    "progress_STEP_n_and_DONE_PressStart_38": "~0.75"
+    "progress_STEP_n_and_DONE_PressStart_38": "~0.75",
+    "step_text_PixelifySemiBold_60": "~0.9"
   },
   "exclusive_slot": "UIKitHelpers claimCardSlot/releaseCardSlot: StepCardUI and RecipeCompleteUI implement SlotCard. show*() claims the slot and instantly hides the other card, cancelling its fade, so the two are never co-visible. Added public forceHideInstant(): void on both.",
   "modules": [
@@ -155,7 +157,9 @@
     }
   },
   "changes": [
-    "Progress todo outline: a RoundedRectangle with a ~0 alpha fill does not draw a visible border, so the outline is now drawn as 4 opaque #FAFAFA bars (0.2 cm thick) in a child BlockN_vis/Outline (z +0.05), enabled only for todo. The state RoundedRectangle stays on BlockN_vis for the LEAF cc2 helpers (blockRect/renderedBlockStates/todoOutlineIssues). For todo: border on, borderColor (0.98,0.98,0.98,1), borderSize 0.2, fill (0.98,0.98,0.98,0.02), effectively invisible but above isFaintWhite's >0.01 threshold. done = solid lime / current = solid orange with border off and Outline hidden. getBlockStates() unchanged."
+    "StepText: Pixelify SemiBold 60 (~0.9 cm cap), #FAFAFA, letterSpacing 0.02 (~+5%), lineSpacing 1.1, outline/dropshadow/background explicitly disabled, left-aligned, 1.5 cm side padding (22 cm box); balanced to 2 lines for every step.",
+    "StepCard height shrunk from 18 to 13.2 outer (inner card 12.2), fixed for every step, so there is no layout shift. Hint pill width 22 with 1.0 cm under the pill and a 1.0 cm gap above. Dots, hit area, canvas and lead line derive from OUTER_H, so the lead line now starts at y=-6.6-0.6.",
+    "RecipeComplete unchanged (26x18)."
   ],
   "measured_live_cm": {
     "note": "Ghost capture after this pass (28.6 px/cm from the 45.4 cm outline). Cluster text not re-rendered: the recompile reset the preview to the ghost and this step cannot pinch.",
@@ -163,10 +167,54 @@
     "ghost_title_SilkscreenBold_50": "~22.5 cm wide"
   },
   "step_line_counts": {
-    "1": "3: Crack 3 eggs into / a bowl, add a pinch / of salt and whisk. (max 19 chars ~20.9 cm < 23)",
-    "2": "3: Heat the pan on / low with a small / knob of butter.",
-    "3": "3: Pour in the eggs / and let them sit. / No stirring yet!",
-    "4": "3: Gently push the / eggs from the edges / to the center.",
-    "5": "3: Take the pan / off the heat and / serve. Enjoy!"
+    "1": "2: Crack 3 eggs into a bowl, add / a pinch of salt and whisk.",
+    "2": "2: Heat the pan on low with a / small knob of butter.",
+    "3": "2: Pour in the eggs and let / them sit. No stirring yet!",
+    "4": "2: Gently push the eggs from / the edges to the center.",
+    "5": "2: Take the pan off the / heat and serve. Enjoy!"
+  },
+  "step_card": {
+    "outer_h_cm": 13.2,
+    "outer_w_cm": 26,
+    "inner_card_h_cm": 12.2,
+    "origin": "card centre",
+    "suggested_root_y": 2.4,
+    "step_text": {
+      "font": "PixelifySans-SemiBold",
+      "size": 60,
+      "color": "#FAFAFA",
+      "letterSpacing": 0.02,
+      "lineSpacing": 1.1,
+      "outline": false,
+      "dropshadow": false,
+      "background": false,
+      "side_padding_cm": 1.5,
+      "box_w_cm": 22,
+      "box_h_cm": 4.4,
+      "max_chars_per_line": 29
+    },
+    "line_counts": {
+      "1": [
+        "Crack 3 eggs into a bowl, add",
+        "a pinch of salt and whisk."
+      ],
+      "2": [
+        "Heat the pan on low with a",
+        "small knob of butter."
+      ],
+      "3": [
+        "Pour in the eggs and let",
+        "them sit. No stirring yet!"
+      ],
+      "4": [
+        "Gently push the eggs from",
+        "the edges to the center."
+      ],
+      "5": [
+        "Take the pan off the",
+        "heat and serve. Enjoy!"
+      ]
+    },
+    "vertical": "pad 1.0 / top row 1.7 / gap 1.0 / text 4.4 / gap 1.0 / pill 2.1 / pad 1.0 inside the inner card, plus a 0.5 dotted band top and bottom"
   }
 }
