@@ -1,0 +1,89 @@
+- !<AssetImportMetadata/791ff291-fa85-4117-a9b1-699469b05e45>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 86f6768c-0c5f-48d8-bd97-f5892d57e678
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 86f6768c-0c5f-48d8-bd97-f5892d57e678
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 70821dc7-e587-4d16-8968-aea76585872b
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/70821dc7-e587-4d16-8968-aea76585872b>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: e194f661-f06a-4430-b6cd-5d463a21c913
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    fadeSec: false
+    fontHint: false
+    fontNumber: false
+    fontStepText: false
+    fontTag: false
+    hoverBrighten: false
+    hoverScale: false
+    leadLineGap: false
+    leadLineLength: false
+    limeColor: false
+    orangeColor: false
+    outlineColor: false
+    panelFill: false
+    redColor: false
+    textColor: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - orangeColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      limeColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      redColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      textColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      panelFill: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      outlineColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      fadeSec: !<float> 0.000000
+      leadLineLength: !<float> 0.000000
+      leadLineGap: !<float> 0.000000
+      hoverScale: !<float> 0.000000
+      hoverBrighten: !<float> 0.000000
+      fontStepText: !<reference.Font> 00000000-0000-0000-0000-000000000000
+      fontNumber: !<reference.Font> 00000000-0000-0000-0000-000000000000
+      fontHint: !<reference.Font> 00000000-0000-0000-0000-000000000000
+      fontTag: !<reference.Font> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input vec4 orangeColor {"hint":"Orange: dotted border, step label, egg glyph, lead line", "widget":"color"}'
+    - '// @input vec4 limeColor {"hint":"Lime: hint box outline/fill/text", "widget":"color"}'
+    - '// @input vec4 redColor {"hint":"Red: TIMED tag outline + text", "widget":"color"}'
+    - '// @input vec4 textColor {"hint":"Step body text color", "widget":"color"}'
+    - '// @input vec4 panelFill {"hint":"Inner card fill (additive display: keep translucent, never opaque black)", "widget":"color"}'
+    - '// @input vec4 outlineColor {"hint":"Inner card outline color", "widget":"color"}'
+    - '// @input float fadeSec {"hint":"Fade duration for show/hide (s)"}'
+    - '// @input float leadLineLength {"hint":"Length of the dotted lead line below the card (cm)"}'
+    - '// @input float leadLineGap {"hint":"Gap between card bottom and lead line top (cm)"}'
+    - '// @input float hoverScale {"hint":"Card scale while hovered"}'
+    - '// @input float hoverBrighten {"hint":"How far hovered dots lerp toward white (0..1)"}'
+    - '// @input Asset.Font fontStepText {"hint":"Override font for step text (default Pixelify Sans)"}'
+    - '// @input Asset.Font fontNumber {"hint":"Override font for the step number label (default Press Start 2P)"}'
+    - '// @input Asset.Font fontHint {"hint":"Override font for the hint text (default Silkscreen Bold)"}'
+    - '// @input Asset.Font fontTag {"hint":"Override font for the TIMED tag (default Silkscreen)"}'

@@ -10,3 +10,6 @@ ls-live-instance.json.tmp
 
 # Lens Studio lock files
 *.esproj.*.lock
+
+# Added by Lens Studio (LEAF plugin)
+leaf_plugin_settings.json

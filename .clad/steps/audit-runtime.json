@@ -1,0 +1,48 @@
+{
+  "step": "audit-runtime",
+  "status": "partial",
+  "errors": [],
+  "deviations": [
+    "Read-only on the Headless Preview, as instructed. No refresh, no recompile, no logs collected. runtime_log_status is 'unknown' because logs were not re-collected here. The lens is rendering and not crash-looping: the progress panel and kitchen proxies capture correctly. The orchestrator's last refresh was reported clean.",
+    "Live state seen during the audit (from the orchestrator's interactions): CoachCluster is enabled at (0,-15,-70) and GhostOutlineRoot is disabled, so placement has happened. StoveTimer content and RecipeCompleteRoot are disabled, which is correct for step 1.",
+    "The 'AiPreviewAgent Handler' root is saved in Assets/Scene.scene. It is the MCP preview helper, not build debris, and it renders nothing. Not counted as an issue.",
+    "audit-static issues were not re-reported, and nothing here contradicts them.",
+    "Coplanarity: bootstrap-scripts overlaps[] is empty. Live bounds agree: progress x[-21.9,-11.9], step card x[-11,11], timer x[11.9,22.4], so there is no x/y overlap.",
+    "Unverified: content that only exists after an interaction (step 2/3 timer visuals, RecipeComplete panel) was not measured at rest. The play-through owns it."
+  ],
+  "retries": 0,
+  "issues": [
+    {
+      "category": "zeroed-color-inputs-invisible-ui",
+      "severity": "hard",
+      "file": "Assets/Scene.scene (StepCardRoot ScriptComponent 8245f071, lines ~722-727)",
+      "detail": "CounterCoachStepCardUI's serialized vec4 @inputs orangeColor, limeColor, redColor, textColor, panelFill and outlineColor are all (0,0,0,0) in the saved scene. They override the script defaults (hex #FF9F1C, #FAFAFA, ...). The code's `this.textColor ? this.textColor : CC_COLORS.white` does not fall back, because a vec4 is always truthy. Confirmed live: StepText, StepLabel and HintText Text.color all read rgba(0,0,0,0) across repeated reads more than a minute apart. Front captures (object mode, isolated, and scene mode) of StepCardRoot bounds x[-11,11] y[-26.9,-9.5] z~-70 render nothing, while the progress panel next to it renders. The main step card is invisible even though it is enabled and its Interactable/collider exists, so a pinch probe on it can pass while the user sees nothing. Fix: set these inputs to the script defaults on the scene component, or make the module treat a zero-alpha color input as unset.",
+      "responsible_step": "bootstrap-ui"
+    },
+    {
+      "category": "zeroed-color-inputs-invisible-ui",
+      "severity": "hard",
+      "file": "Assets/Scene.scene (StoveTimerRoot ScriptComponent 9f810111, lines ~888-894)",
+      "detail": "CounterCoachStoveTimerUI's vec4 @inputs wedgeColor, almostColor, doneColor, tomatoColor, ringColor, ringDarkColor and stemColor are all (0,0,0,0) in the saved scene. The code uses them directly (e.g. `const interior = this.wedgeColor`, `R: this.ringColor`), so the tomato dial will render fully transparent when the timer shows on steps 2/3. Not visible at rest (content is correctly disabled on step 1). Same root cause and fix as the StepCard issue.",
+      "responsible_step": "bootstrap-ui"
+    },
+    {
+      "category": "zeroed-color-inputs-invisible-ui",
+      "severity": "hard",
+      "file": "Assets/Scene.scene (RecipeCompleteRoot ScriptComponent 3abb83ee, line ~398)",
+      "detail": "CounterCoachRecipeCompleteUI borderColor is (0,0,0,0) in the saved scene (script default #C5E063). makeDots(..., this.borderColor) means the completion panel's dot border will be invisible. ProgressUI and GhostUI color inputs serialized correctly, which is why those panels render.",
+      "responsible_step": "bootstrap-ui"
+    }
+  ],
+  "scene_saved": true,
+  "debris_found": [],
+  "runtime_log_status": "unknown",
+  "checks": {
+    "scene_on_disk": "Assets/Scene.scene mtime 12:49:32, after bootstrap-scripts (12:48:33). It contains ThemeManager, CounterCoach, PreviewKitchen_StandIn, CoachCluster, GhostOutlineRoot, ProgressBarRoot, StepCardRoot, RecipeCompleteRoot and StoveTimerRoot. Edit-scene roots match the saved UUIDs. TimerChime is referenced by UUID e3fa1e4c.",
+    "zzprobe": "none in the edit scene or the runtime roots",
+    "theme_manager": "exactly one, first root, _theme = System3 (UIKit 4.0)",
+    "synckit_hygiene": "n/a (SyncKit not installed)",
+    "mesh_sizes_cm": "PreviewCounter 80x90x60 (aabb 80x90x60), PreviewBurner 30x2x30 (30x2x30), PreviewPan 45x5x26 (45x5x26). Single-snapshot chain for each: StandIn 1 > wrapper 1 > *Mesh 100 > Scenes 1 > Scene0 1 > geometry_0 1. Clean, correctly stacked (counter top y=-50, burner -50..-48, pan -48..-43).",
+    "audio": "StoveTimerRoot AudioComponent audioTrack=TimerChime, spatial on, volume 0.6"
+  }
+}

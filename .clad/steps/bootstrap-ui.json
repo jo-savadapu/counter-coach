@@ -1,0 +1,30 @@
+{
+  "step": "bootstrap-ui",
+  "status": "ok",
+  "errors": [],
+  "deviations": [
+    "Reused skeleton roots by UUID; nothing re-created. Moved them to the ui-step reference layout. Local poses are final and rotation is (0,0,0) unless noted. ProgressBarRoot (-16.9,2.9,0), StepCardRoot (0,0.45,0), RecipeCompleteRoot (0,-0.75,0), StoveTimerRoot (17.15,1.9,0), all under CoachCluster (0,-15,-70) rot (-12,0,0).",
+    "GhostOutlineRoot world position is (0,-14.51093,-70.10396) with rot (-12,0,0). This is local offset (0,0.5,0) rotated -12 deg about X: y=0.5cos12=0.48907, z=0.5sin(-12)=-0.10396. The payload's approximate z of -69.90 had the wrong sign; -70.104 is the right-handed result.",
+    "Created a ThemeManager root (UIKit ThemeManager.ts, _theme=System3) per the skill's ThemeManager rule. It had no prior instance. Moved it to root index 0 with Scene.reparentSceneObject(obj, null, 0) through ExecuteEditorCode, because VirtualScene cannot express sibling order. Read-back confirms _theme=System3.",
+    "Enabled states kept: CoachCluster=false, RecipeCompleteRoot=false, GhostOutlineRoot=true; other UI roots true.",
+    "Outer sizes (Progress 10x4.2, StepCard 22x10, RecipeComplete 22x12.4, StoveTimer 10.5x6.2, Ghost 44x9) are built at runtime by the modules, so there is no edit-time size knob. Roots keep scale 1.",
+    "Fonts verified: all 5 .ttf under Assets/fonts/Pixelify_Sans,Press_Start_2P,Silkscreen/ are imported as Font assets: PixelifySans-Regular dc98add8, PixelifySans-SemiBold e867a468, Silkscreen-Regular fc2629c0, Silkscreen-Bold 50aa5ad2, PressStart2P-Regular 5b618df0.",
+    "No ImageMaterial needed. A grep for Component.Image / ImageMaterial.mat across Assets/Scripts found nothing, and material_assets_required is [].",
+    "Ran model.project.save() as required by the agent contract, even though the spawn payload said not to save. A save cannot break the scene. bootstrap-scripts still owns project_saved.",
+    "Placement not verified here; bootstrap-scripts owns that."
+  ],
+  "retries": 0,
+  "applies_used": 1,
+  "created_roots": ["ThemeManager", "CounterCoach", "PreviewKitchen_StandIn", "CoachCluster", "ProgressBarRoot", "StepCardRoot", "RecipeCompleteRoot", "StoveTimerRoot", "GhostOutlineRoot"],
+  "apply_errors": [],
+  "ui_components_attached": [
+    "GhostOutlineRoot/CounterCoachGhostUI",
+    "StepCardRoot/CounterCoachStepCardUI",
+    "ProgressBarRoot/CounterCoachProgressUI",
+    "StoveTimerRoot/CounterCoachStoveTimerUI",
+    "RecipeCompleteRoot/CounterCoachRecipeCompleteUI",
+    "ThemeManager/ThemeManager"
+  ],
+  "created_assets": [],
+  "screenshot_paths": []
+}

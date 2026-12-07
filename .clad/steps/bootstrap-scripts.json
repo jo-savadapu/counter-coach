@@ -1,0 +1,40 @@
+{
+  "step": "bootstrap-scripts",
+  "status": "ok",
+  "errors": [],
+  "deviations": [
+    "Apply 2 SceneObject/asset refs (coachClusterRoot, ghostRoot, chimeTrack) failed: path key 'components.CounterCoachMain.*' is invalid (should be components.ScriptComponent.*). Wired via scene-graphql setProperty REFERENCE (string UUID) instead of a 3rd apply. Read back non-null.",
+    "AudioComponent on StoveTimerRoot: audioTrack=TimerChime, volume 0.6, enableSpatialAudio+enablePositionEffect true, autoplay off. No playbackMode property is exposed on the editor component, so it stays at the default (LowPower).",
+    "Materials were created by UnlitMaterialPreset at Assets/ root, then moved to Assets/Materials/ (PreviewCounterMat #D8D8DE, PreviewBurnerMat #E0D6CC, PreviewPanMat #FAFAFA) and assigned to each geometry_0 RenderMeshVisual.mainMaterial. Capture confirms no magenta.",
+    "Runtime prints show UIKitHelpers 'asset not found' for Silkscreen-Bold.ttf and PixelifySans-Regular.ttf (comma-containing font dir path). The UI falls back to the default font. Owned by the ui step.",
+    "Kitchen stand-in proxies (y -140..-43 at z -70) sit below the -47..+26 viewport band. This is intentional preview scenery and was not moved.",
+    "GhostOutlineRoot builds at runtime, so it has no edit-time bounds. Its placement was verified from the capture instead. CoachCluster panels start disabled and were not measured."
+  ],
+  "retries": 0,
+  "applies_used": 2,
+  "wired_inputs": [
+    "CounterCoachMain.ghostUI -> GhostOutlineRoot/CounterCoachGhostUI (97be565a)",
+    "CounterCoachMain.stepCardUI -> StepCardRoot/CounterCoachStepCardUI (8245f071)",
+    "CounterCoachMain.progressUI -> ProgressBarRoot/CounterCoachProgressUI (e876e9d0)",
+    "CounterCoachMain.stoveTimerUI -> StoveTimerRoot/CounterCoachStoveTimerUI (9f810111)",
+    "CounterCoachMain.recipeCompleteUI -> RecipeCompleteRoot/CounterCoachRecipeCompleteUI (3abb83ee)",
+    "CounterCoachMain.coachClusterRoot -> CoachCluster (f5ce52a6)",
+    "CounterCoachMain.ghostRoot -> GhostOutlineRoot (7b3bbc57)",
+    "CounterCoachMain.chimeAudio -> StoveTimerRoot AudioComponent (9ff4278c)",
+    "CounterCoachMain.chimeTrack -> Assets/GeneratedSFX/TimerChime.wav (e3fa1e4c)",
+    "scalars at script defaults: almostThresholdSec 10, step2TimerSec 60, step3TimerSec 30, chimeVolume 0.6, startPlaced false, timerTimeScale 1, debugColliders false"
+  ],
+  "apply_errors": [
+    "apply2: CounterCoachMain#0 not found (components.CounterCoachMain.coachClusterRoot/ghostRoot/chimeTrack) - recovered via scene-graphql REFERENCE"
+  ],
+  "placement": {
+    "overlaps": [],
+    "containment_violations": [],
+    "viewport_escapes": ["PreviewKitchen_StandIn (intentional below-eye stand-in scenery)"]
+  },
+  "synckit_hygiene": null,
+  "project_saved": true,
+  "created_roots": [],
+  "screenshot_paths": ["C:/JYOTHI/PROJECTS/Hackthon  Project/Countercoach/.clad/steps/bootstrap-scripts-preview.png"],
+  "runtime_log_status": "clean"
+}

@@ -1,0 +1,36 @@
+{
+  "step": "plan-assets",
+  "status": "ok",
+  "errors": [],
+  "deviations": [
+    "Signed out (is_authorized=false): AI-generated models, images, and RSG tokens are unavailable until sign-in. All meshes are planned for code-authored MeshBuilder/primitive geometry (backend=meshbuilder); no generated images.",
+    "Single SFX only (TimerChime), per brief; no UI click SFX added because the brief specifies one soft chime and no nagging sounds.",
+    "No background music: utility/overlay experience and the brief specifies none.",
+    "Burner planned as a 30x30 cm grate so the 26 cm pan body rests fully on it (containment rule); the pan handle overhangs the burner, as in a real kitchen. Pan footprint incl. handle stays inside the 80x60 counter.",
+    "Pixel icons (egg, heart, star, tomato) map to Material icons via icon-selector; tomato dial is drawn by the UI (red circle + green stem + orange wedge), not an icon. Text-only fallback acceptable per brief."
+  ],
+  "retries": 0,
+  "tier": "interactive",
+  "theme": {
+    "style": "chunky pixel-art, low-detail, flat-shaded, bright outlines",
+    "palette": "light grey #D8D8DE, bright white #FAFAFA outlines, orange #FF9F1C, lime #C5E063, chili red #FF4F5A, smoky grey #3A3A44 at 40% for panel fills; avoid dark/black surfaces (additive display)",
+    "mood": "calm, focused, friendly guidance"
+  },
+  "assets": [
+    { "type": "mesh", "name": "PreviewCounter", "parent": "PreviewKitchen_StandIn", "backend": "meshbuilder", "description": "Simple rectangular kitchen counter block, 80 cm wide, 60 cm deep, top surface at 90 cm height; light grey flat-shaded slab top with a slightly lighter edge trim, plain boxy cabinet body, chunky stepped pixel edges, no realistic detail", "animate": "no", "rest": "upright", "target_size_cm": { "x": 80, "y": 90, "z": 60 } },
+    { "type": "mesh", "name": "PreviewBurner", "parent": "PreviewKitchen_StandIn", "backend": "meshbuilder", "description": "Low square stove burner grate, 30 cm square and 2 cm tall, lying flat; light grey square plate with a bright white outline ring and a concentric orange inner ring marking the flame zone, blocky pixel edges", "animate": "no", "rest": "flat_on_surface", "target_size_cm": { "x": 30, "y": 2, "z": 30 } },
+    { "type": "mesh", "name": "PreviewPan", "parent": "PreviewKitchen_StandIn", "backend": "meshbuilder", "description": "Round frying pan, 26 cm across with shallow 5 cm walls and a straight 18 cm handle sticking out to one side; light grey interior, bright white thick rim outline, blocky low-poly pixel silhouette, a small pale-yellow butter square in the middle", "animate": "no", "rest": "upright", "target_size_cm": { "x": 45, "y": 5, "z": 26 } },
+    { "type": "sfx", "name": "TimerChime", "description": "one short soft chime, gentle bell-like two-tone ding (high then slightly lower), ~0.8 s with soft decay, quiet and calm, non-nagging; played once as spatial audio from the stove timer when it reaches 0", "spatial": true },
+    { "type": "icon", "name": "egg", "description": "small pixel egg icon beside 'STEP N OF 5' on the step card (orange)" },
+    { "type": "icon", "name": "favorite", "description": "small red pixel heart beside 'SCRAMBLED EGGS' progress-bar title (chili red #FF4F5A)" },
+    { "type": "icon", "name": "star", "description": "three pixel stars on the Recipe Complete card (lime/orange)" },
+    { "type": "icon", "name": "timer", "description": "optional label glyph for 'STOVE TIMER' / 'TIMED' tag; text-only fallback acceptable" },
+    { "type": "ui", "name": "CounterCoachUI", "description": "World-locked pixel-art coach cluster 44x26 cm at ~70 cm, left-to-right top-aligned: progress bar (9 cm), step card (24x18 cm, whole card is the pinch target), stove timer (9 cm, slot reserved even when hidden), 1 cm gaps; plus a placement ghost outline and a Recipe Complete card that replaces the step card. Panel fill #3A3A44 @40%, 4px #FAFAFA outlines, fonts Pixelify Sans (step text 1.8 cm), Silkscreen (labels 1 cm), Press Start 2P (numbers, timer 2.5 cm). Fades ~0.3 s; pop on block fill; pulse on timer done.", "elements": [
+      { "element": "dialog", "name": "ghostOutline", "description": "Dashed white outline the full cluster size (44x26 cm) with centered prompt; pinch target to place the coach; hides once placed; starts visible", "labels": ["PINCH TO PLACE YOUR COACH"], "container": "frame" },
+      { "element": "button", "name": "stepCard", "description": "Main 24x18 cm step card, entire card is the pinch target; thick orange dotted pixel border that brightens on hover; top-left egg icon + orange 'STEP N OF 5'; top-right red-outlined 'TIMED' tag only on timed steps; large white step text (Pixelify Sans ~1.8 cm, wraps up to 4 lines); lime bottom hint", "labels": ["STEP 5 OF 5", "TIMED", "Gently push the eggs from the edges to the center.", "Crack 3 eggs into a bowl, add a pinch of salt and whisk.", "Heat the pan on low with a small knob of butter.", "Pour in the eggs and let them sit. No stirring yet!", "Take the pan off the heat and serve. Enjoy!", "PINCH > NEXT STEP", "PINCH > FINISH"], "container": "frame" },
+      { "element": "hud-panel", "name": "progressBar", "description": "9 cm wide progress panel: title with small red pixel heart, 5 stacked blocks (solid lime = done, solid orange = current, white outline only = to do, small pop on fill), then orange 'STEP N/5' and dim-white 'N DONE'", "labels": ["SCRAMBLED EGGS", "STEP 5/5", "5 DONE"], "container": "frame" },
+      { "element": "hud-panel", "name": "stoveTimer", "description": "9 cm wide timer panel shown only on timed steps (fades in/out, slot always reserved): pixel tomato dial (red circle, green stem) with orange wedge shrinking clockwise; big Press Start 2P readout; label; status line. Last 10 s readout+outline chili red 'ALMOST!'; at 0 dial lime, 'DONE', status 'PINCH > NEXT', gentle pulse, chime from this panel", "labels": ["60s", "DONE", "STOVE TIMER", "PAN HEATING", "EGGS SETTING", "ALMOST!", "PINCH > NEXT"], "container": "frame", "exposes": ["showTimer", "hideTimer"] },
+      { "element": "dialog", "name": "recipeCompleteCard", "description": "Replaces the step card after step 5 (same slot/size); thick lime dotted border; three pixel stars; title; subtitle; stats line; lime close hint; whole card is the pinch target to close the coach; starts hidden", "labels": ["RECIPE COMPLETE!", "Scrambled eggs, done. Enjoy!", "5 STEPS . 2 TIMERS . 0 PHONE TAPS", "PINCH > CLOSE COACH"], "container": "frame", "exposes": ["showRecipeComplete", "hideRecipeComplete"], "emits": ["onCloseRecipeComplete"] }
+    ]}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "step": "init",
+  "status": "success",
+  "errors": [],
+  "deviations": ["Asset Library lists UIKit 4.0.1 under the legacy name 'SpectaclesUIKit'; it installed as 'UIKit' (non-legacy)", "Scene modified (IK prefab instantiated) but project not saved by this step"],
+  "retries": 0,
+  "project_ready": true,
+  "project_path": "C:/JYOTHI/PROJECTS/Hackthon  Project/Countercoach/Countercoach.esproj",
+  "sik_installed": true,
+  "uikit_installed": true,
+  "blockers": [],
+  "packages_installed": ["UIKit 4.0.1", "Motion 4.0.0 (dependency)", "InteractionKit (dependency)"],
+  "warnings": ["isAuthorized=false: SPECS Text-to-3D, image gen, RSG tokens and publish need sign-in", "Blender CLI not found: voxel/rigged-GLB backend unavailable", "Preview device and Interactive input were set by the setup script; it did not report whether they were already set"],
+  "env": {"targetPlatform": "Spectacles", "deviceTracking": "World", "sikPrefab": true, "node": "v24.19.0", "blender": "missing", "fast3d_mcp": "reachable", "specs_text_to_3d": "unreachable (signed out)"}
+}

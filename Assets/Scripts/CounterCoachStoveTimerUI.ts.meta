@@ -1,0 +1,101 @@
+- !<AssetImportMetadata/b96e4945-2fba-43f9-be75-dfa3d814ab95>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 20552ca4-5d11-46ce-bd11-d9fde547595c
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 20552ca4-5d11-46ce-bd11-d9fde547595c
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 3d49d3c8-c626-44a7-8b43-8c0d7dcffb3e
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/3d49d3c8-c626-44a7-8b43-8c0d7dcffb3e>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 60462baa-2fc5-426f-8be1-f8e9fa8ce917
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    almostColor: false
+    dialCell: false
+    doneColor: false
+    fadeSec: false
+    fontReadout: false
+    fontStatus: false
+    fontTitle: false
+    pulsePeriodSec: false
+    pulseScale: false
+    readoutDoneSize: false
+    readoutSize: false
+    ringColor: false
+    ringDarkColor: false
+    statusSize: false
+    stemColor: false
+    titleSize: false
+    titleText: false
+    tomatoColor: false
+    wedgeColor: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - wedgeColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      almostColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      doneColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      tomatoColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      ringColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      ringDarkColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      stemColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      fadeSec: !<float> 0.000000
+      pulseScale: !<float> 0.000000
+      pulsePeriodSec: !<float> 0.000000
+      dialCell: !<float> 0.000000
+      titleSize: !<float> 0.000000
+      readoutSize: !<float> 0.000000
+      readoutDoneSize: !<float> 0.000000
+      statusSize: !<float> 0.000000
+      titleText: STOVE TIMER
+      fontTitle: !<reference.Font> 00000000-0000-0000-0000-000000000000
+      fontReadout: !<reference.Font> 00000000-0000-0000-0000-000000000000
+      fontStatus: !<reference.Font> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input vec4 wedgeColor {"hint":"Remaining-time wedge + running readout (orange)", "widget":"color"}'
+    - "// @input vec4 almostColor {\"hint\":\"Urgency color: outline, readout, status in 'almost' (chili red)\", \"widget\":\"color\"}"
+    - "// @input vec4 doneColor {\"hint\":\"Done color: dial, outline, readout, status in 'done' (lime)\", \"widget\":\"color\"}"
+    - '// @input vec4 tomatoColor {"hint":"Elapsed part of the tomato interior", "widget":"color"}'
+    - '// @input vec4 ringColor {"hint":"Tomato ring (inner)", "widget":"color"}'
+    - '// @input vec4 ringDarkColor {"hint":"Tomato ring (outer, dark)", "widget":"color"}'
+    - '// @input vec4 stemColor {"hint":"Tomato stem / leaves", "widget":"color"}'
+    - '// @input float fadeSec {"hint":"Fade in/out duration, seconds"}'
+    - '// @input float pulseScale {"hint":"Done-mode pulse peak scale (1 = no pulse)"}'
+    - '// @input float pulsePeriodSec {"hint":"Done-mode pulse period, seconds"}'
+    - '// @input float dialCell {"hint":"Dial pixel cell size, cm (15x15 grid; 0.3 = 4.5 cm dial)"}'
+    - "// @input float titleSize {\"hint\":\"'STOVE TIMER' text size (font units; 54 = ~0.86 cm cap, wraps to 2 lines in 7.5 cm)\"}"
+    - "// @input float readoutSize {\"hint\":\"Numeric readout ('45s') text size (font units; 100 = ~2.2 cm cap, max that fits '60s' in 7.5 cm)\"}"
+    - "// @input float readoutDoneSize {\"hint\":\"Readout text size in 'done' mode ('DONE', 4 chars; 75 fits 7.5 cm)\"}"
+    - '// @input float statusSize {"hint":"Status line text size (font units; 54 = ~0.86 cm cap, wraps to 2 lines in 7.5 cm)"}'
+    - '// @input string titleText = "STOVE TIMER" {"hint":"Header label"}'
+    - '// @input Asset.Font fontTitle {"hint":"Optional font override for the header (default Silkscreen Bold)"}'
+    - '// @input Asset.Font fontReadout {"hint":"Optional font override for the readout (default Press Start 2P)"}'
+    - '// @input Asset.Font fontStatus {"hint":"Optional font override for the status line (default Silkscreen)"}'

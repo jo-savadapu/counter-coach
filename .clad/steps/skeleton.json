@@ -1,0 +1,25 @@
+{
+  "step": "skeleton",
+  "status": "ok",
+  "errors": [],
+  "deviations": [
+    "Apply 1 resolved @asset:GeneratedMeshes/PreviewCounter.glb but returned 'Prefab not found' for PreviewBurner.glb and PreviewPan.glb (wrappers still created); apply 2 instantiated both meshes by asset UUID (@id:5e5064c1-5286-4c8e-b1c6-badc712de1cb, @id:ae51de64-027f-4f44-b50b-abc19c95e8f2). If the mesh re-bind sees the same error, reference these GLBs by @id",
+    "Proxy GLBs render solid magenta in the runtime capture, which means no material is assigned. The geometry and placement are correct. The mesh step said the proxies are the final assets, so bootstrap must assign a material to each geometry_0 RenderMeshVisual",
+    "PreviewPan kept at local x=0, not x+9.5: the proxy is a symmetric cylinder with no handle (origin = body center), so the plan's handle offset does not apply",
+    "New roots were appended after InteractionKit in root order. The plan wants CounterCoach first in the hierarchy, so bootstrap-scripts must reorder it",
+    "Runtime camera: origin, pitched 12 deg down, vFOV 36.59 deg, so the visible band at z=-70 is 30.3 deg down to 6.3 deg up. CoachCluster (y -27.7..-2.3) is fully in view. Pan rim y=-43 at z=-70 is 31.6 deg down, just under the bottom edge; only the back half of the pan and counter top shows. The cluster and kitchen do not need a y shift for the cluster; bootstrap may raise the kitchen by about 5 cm if the pan must be fully visible",
+    "CoachCluster and RecipeCompleteRoot created disabled per plan; GhostOutlineRoot enabled; unit roots are empty (no visuals) pending ui/bootstrap-ui"
+  ],
+  "retries": 1,
+  "applies_used": 2,
+  "apply_errors": ["Prefab not found: @asset:GeneratedMeshes/PreviewBurner.glb", "Prefab not found: @asset:GeneratedMeshes/PreviewPan.glb"],
+  "created_roots": ["CounterCoach", "PreviewKitchen_StandIn", "CoachCluster", "ProgressBarRoot", "StepCardRoot", "RecipeCompleteRoot", "StoveTimerRoot", "GhostOutlineRoot"],
+  "instantiated": [
+    {"mesh": "Assets/GeneratedMeshes/PreviewCounter.glb", "object_name": "PreviewCounter", "mesh_child": "PreviewCounterMesh", "parent": "PreviewKitchen_StandIn", "local_position_cm": {"x": 0, "y": -140, "z": -70}, "position_cm": {"x": 0, "y": -140, "z": -70}, "count": 1, "runtime_bounds_cm": {"min": [-40, -140, -100], "max": [40, -50, -40]}},
+    {"mesh": "Assets/GeneratedMeshes/PreviewBurner.glb", "object_name": "PreviewBurner", "mesh_child": "PreviewBurnerMesh", "parent": "PreviewKitchen_StandIn", "local_position_cm": {"x": 0, "y": -50, "z": -70}, "position_cm": {"x": 0, "y": -50, "z": -70}, "count": 1, "runtime_bounds_cm": {"min": [-15, -50, -85], "max": [15, -48, -55]}},
+    {"mesh": "Assets/GeneratedMeshes/PreviewPan.glb", "object_name": "PreviewPan", "mesh_child": "PreviewPanMesh", "parent": "PreviewKitchen_StandIn", "local_position_cm": {"x": 0, "y": -48, "z": -70}, "position_cm": {"x": 0, "y": -48, "z": -70}, "count": 1, "runtime_bounds_cm": {"min": [-22.5, -48, -83], "max": [22.5, -43, -57]}}
+  ],
+  "visible_confirmed": true,
+  "cluster_in_view_from_start_pose": true,
+  "project_saved": false
+}

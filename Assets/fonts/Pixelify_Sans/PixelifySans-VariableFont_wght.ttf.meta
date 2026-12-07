@@ -1,0 +1,41 @@
+- !<AssetImportMetadata/acb36220-5170-4616-8bf7-86d8efb634c1>
+  ImportedAssetIds:
+    Font: !<reference> 2648ac28-316c-4f06-a9f9-89300185b4e4
+  ImporterName: FontImporter
+  PrimaryAsset: !<reference> 2648ac28-316c-4f06-a9f9-89300185b4e4
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    Font: !<own> f83ff0ed-e170-47dd-8c03-f39039776f9a
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<FontAssetData/f83ff0ed-e170-47dd-8c03-f39039776f9a>
+  VariableFontMetadata:
+    axes:
+      - tag: wght
+        name: Weight
+        minValue: 400.000000
+        defaultValue: 400.000000
+        maxValue: 700.000000
+    namedInstances:
+      - name: Regular
+        coordinates:
+          - 400.000000
+      - name: Medium
+        coordinates:
+          - 500.000000
+      - name: SemiBold
+        coordinates:
+          - 600.000000
+      - name: Bold
+        coordinates:
+          - 700.000000
+    defaultCoordinates:
+      - 400.000000
+  CustomVariationStyles:
+    []

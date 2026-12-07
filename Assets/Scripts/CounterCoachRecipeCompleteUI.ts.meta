@@ -1,0 +1,86 @@
+- !<AssetImportMetadata/b5bee4e3-1434-4bf4-9897-5be78650044c>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 1902f62b-b244-4a71-bf77-57ac71b2bbed
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 1902f62b-b244-4a71-bf77-57ac71b2bbed
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 40d027d0-553f-47bd-b58c-4836b0c886b0
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/40d027d0-553f-47bd-b58c-4836b0c886b0>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: e4ba5a7d-35ac-4174-ae35-d275e9e6a690
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    borderColor: false
+    closeHint: false
+    fadeSec: false
+    fontBody: false
+    fontHint: false
+    fontNumbers: false
+    fontTitle: false
+    hintSize: false
+    statsLine: false
+    statsSize: false
+    subtitle: false
+    subtitleSize: false
+    title: false
+    titleSize: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - title: ""
+      subtitle: ""
+      statsLine: ""
+      closeHint: ""
+      borderColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      fadeSec: !<float> 0.000000
+      titleSize: !<float> 0.000000
+      subtitleSize: !<float> 0.000000
+      statsSize: !<float> 0.000000
+      hintSize: !<float> 0.000000
+      fontTitle: !<reference.Font> 00000000-0000-0000-0000-000000000000
+      fontBody: !<reference.Font> 00000000-0000-0000-0000-000000000000
+      fontNumbers: !<reference.Font> 00000000-0000-0000-0000-000000000000
+      fontHint: !<reference.Font> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input string title {"hint":"Title line (Silkscreen Bold, orange)"}'
+    - '// @input string subtitle {"hint":"Subtitle line (Pixelify Sans, white)"}'
+    - '// @input string statsLine {"hint":"Stats line (Press Start 2P, dim white)"}'
+    - '// @input string closeHint {"hint":"Close hint text inside the lime hint box"}'
+    - '// @input vec4 borderColor {"hint":"Dotted border color (lime)", "widget":"color"}'
+    - '// @input float fadeSec {"hint":"Fade duration for show/hide, seconds"}'
+    - '// @input float titleSize {"hint":"Title font size (Text.size, not cm)"}'
+    - '// @input float subtitleSize {"hint":"Subtitle font size (Text.size, not cm)"}'
+    - '// @input float statsSize {"hint":"Stats line font size (Text.size, not cm)"}'
+    - '// @input float hintSize {"hint":"Close hint font size (Text.size, not cm)"}'
+    - '// @input Asset.Font fontTitle {"hint":"Override: title font (default Silkscreen Bold)"}'
+    - '// @input Asset.Font fontBody {"hint":"Override: subtitle font (default Pixelify Sans)"}'
+    - '// @input Asset.Font fontNumbers {"hint":"Override: stats font (default Press Start 2P)"}'
+    - '// @input Asset.Font fontHint {"hint":"Override: hint font (default Silkscreen Bold)"}'

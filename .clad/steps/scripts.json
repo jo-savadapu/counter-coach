@@ -1,0 +1,202 @@
+{
+  "step": "scripts",
+  "status": "ok",
+  "errors": [],
+  "deviations": [
+    "Fix-mode (card swap): on the finish pinch getPhase() still goes to complete at once. paint() calls stepCardUI.hideStepCard() (0.3 s UI fade), hides the timer and calls progressUI.setAllDone(). After CARD_SWAP_SEC = 0.35 s a DelayedCallback enables RecipeCompleteRoot. Main then waits 2 settle frames and calls showRecipeComplete(). The two cards are never shown or fading in at the same time. Next-pinches during the transition are ignored because the phase is no longer coaching. Close-pinches are ignored until the Recipe Complete card is actually shown. LEAF timing: isRecipeCompleteVisible() becomes true about 0.35 s plus 2 frames after the finish pinch, not on the same frame. Poll for it, waiting at least 0.5 s. isStepCardVisible() goes false right away; getPhase()/getProgressStates() are unchanged. Recompile succeeded.",
+    "Fix-mode reconcile: all 15 plan.ui_api methods and events called by CounterCoachMain match .clad/steps/ui.json and the *UI.ts sources exactly, so the calls needed no change. RecompileTypeScriptTool succeeded across the full set of 10 files.",
+    "Main paints into the cluster UI modules only after waiting ENABLE_SETTLE_FRAMES=2 frames once CoachCluster / RecipeCompleteRoot is enabled. Those roots start disabled, so their UI scripts awake only when enabled. It subscribes to stepCardUI.onNextPressed and recipeCompleteUI.onCloseRecipeComplete lazily at that point, not in OnStartEvent.",
+    "stoveTimerUI.setTimer receives the raw (fractional) remainingSec so the wedge shrinks smoothly. Confirmed: StoveTimerUI.formatReadout rounds the readout up with Math.ceil.",
+    "mesh.json cross-check: the meshes are primitive proxies sized exactly to target_size_cm and no script references them, so no aabb sizing was needed.",
+    "Fan-out: State was delegated to one step-script-file agent. Recipe and SceneContracts are the shared surface and Main is the entry file, so those three were written inline.",
+    "Added LEAF read hooks to Main for the extra getters ui shipped: getStepText, getStepLabel, getHintText, isTimedTagShown, isProgressVisible, getTimerReadout, getTimerMode.",
+    "verify-scripts reports 5 file-size warnings (over 400 lines) on the ui-owned *UI.ts modules. Those files belong to ui and were not edited. My four files have no findings.",
+    "ui.json notes the UI root sizes and positions differ from plan.spatial_layout (they follow the reference PNGs). Main reads no geometry, so nothing changes here; bootstrap-ui owns the root poses.",
+    "Runtime not verified: the recompile proves compilation only. Main is not attached in the scene yet (bootstrap-scripts does that), so no preview log run was possible from this step."
+  ],
+  "retries": 2,
+  "scripts": [
+    {
+      "path": "Assets/Scripts/CounterCoachMain.ts",
+      "role": "entry",
+      "inputs": [
+        {
+          "name": "ghostUI",
+          "type": "CounterCoachGhostUI"
+        },
+        {
+          "name": "stepCardUI",
+          "type": "CounterCoachStepCardUI"
+        },
+        {
+          "name": "progressUI",
+          "type": "CounterCoachProgressUI"
+        },
+        {
+          "name": "stoveTimerUI",
+          "type": "CounterCoachStoveTimerUI"
+        },
+        {
+          "name": "recipeCompleteUI",
+          "type": "CounterCoachRecipeCompleteUI"
+        },
+        {
+          "name": "coachClusterRoot",
+          "type": "SceneObject"
+        },
+        {
+          "name": "ghostRoot",
+          "type": "SceneObject"
+        },
+        {
+          "name": "chimeAudio",
+          "type": "AudioComponent"
+        },
+        {
+          "name": "chimeTrack",
+          "type": "AudioTrackAsset"
+        },
+        {
+          "name": "almostThresholdSec",
+          "type": "number"
+        },
+        {
+          "name": "step2TimerSec",
+          "type": "number"
+        },
+        {
+          "name": "step3TimerSec",
+          "type": "number"
+        },
+        {
+          "name": "chimeVolume",
+          "type": "number"
+        },
+        {
+          "name": "startPlaced",
+          "type": "boolean"
+        },
+        {
+          "name": "timerTimeScale",
+          "type": "number"
+        },
+        {
+          "name": "debugColliders",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/CounterCoachState.ts",
+      "role": "state (pure logic, not a component)",
+      "inputs": []
+    },
+    {
+      "path": "Assets/Scripts/CounterCoachRecipe.ts",
+      "role": "recipe data (not a component)",
+      "inputs": []
+    },
+    {
+      "path": "Assets/Scripts/CounterCoachSceneContracts.ts",
+      "role": "root names / asset paths (not a component)",
+      "inputs": []
+    }
+  ],
+  "recompile_status": "ok",
+  "lifecycle_gate": "passed",
+  "fanout": {
+    "files_total": 4,
+    "files_delegated": 1,
+    "spawn_messages": 1,
+    "inline_files": [
+      "CounterCoachMain.ts",
+      "CounterCoachRecipe.ts",
+      "CounterCoachSceneContracts.ts"
+    ]
+  },
+  "animation_gated": [],
+  "aabb_applied": true,
+  "wiring_manifest": {
+    "attach": [
+      {
+        "script": "Assets/Scripts/CounterCoachMain.ts",
+        "class": "CounterCoachMain",
+        "root": "CounterCoach",
+        "create_child": null,
+        "note": "CounterCoach must be first in hierarchy"
+      }
+    ],
+    "audio_components": [
+      {
+        "root": "StoveTimerRoot",
+        "audio": "Assets/GeneratedSFX/TimerChime.wav",
+        "spatial": true,
+        "volume": 0.6,
+        "autoplay": false,
+        "playback_mode": "LowPower"
+      }
+    ],
+    "wires": [
+      {
+        "script": "CounterCoachMain",
+        "input": "ghostUI",
+        "target": "GhostOutlineRoot",
+        "component": "CounterCoachGhostUI"
+      },
+      {
+        "script": "CounterCoachMain",
+        "input": "stepCardUI",
+        "target": "StepCardRoot",
+        "component": "CounterCoachStepCardUI"
+      },
+      {
+        "script": "CounterCoachMain",
+        "input": "progressUI",
+        "target": "ProgressBarRoot",
+        "component": "CounterCoachProgressUI"
+      },
+      {
+        "script": "CounterCoachMain",
+        "input": "stoveTimerUI",
+        "target": "StoveTimerRoot",
+        "component": "CounterCoachStoveTimerUI"
+      },
+      {
+        "script": "CounterCoachMain",
+        "input": "recipeCompleteUI",
+        "target": "RecipeCompleteRoot",
+        "component": "CounterCoachRecipeCompleteUI"
+      },
+      {
+        "script": "CounterCoachMain",
+        "input": "coachClusterRoot",
+        "target": "CoachCluster",
+        "component": "SceneObject"
+      },
+      {
+        "script": "CounterCoachMain",
+        "input": "ghostRoot",
+        "target": "GhostOutlineRoot",
+        "component": "SceneObject"
+      },
+      {
+        "script": "CounterCoachMain",
+        "input": "chimeAudio",
+        "target": "StoveTimerRoot",
+        "component": "AudioComponent"
+      },
+      {
+        "script": "CounterCoachMain",
+        "input": "chimeTrack",
+        "target": "Assets/GeneratedSFX/TimerChime.wav",
+        "component": "AudioTrackAsset"
+      }
+    ],
+    "explicit_defaults": [],
+    "initial_enabled": {
+      "CoachCluster": false,
+      "RecipeCompleteRoot": false,
+      "GhostOutlineRoot": true
+    }
+  }
+}

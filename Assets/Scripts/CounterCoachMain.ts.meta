@@ -1,0 +1,92 @@
+- !<AssetImportMetadata/11e2e4ab-ae3a-43c3-ad26-c8a3574ad161>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 00bde56c-cd85-4481-8d35-a762685e7e5b
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 00bde56c-cd85-4481-8d35-a762685e7e5b
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 2de4b575-cb26-411c-bd5a-8286e070fcb4
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/2de4b575-cb26-411c-bd5a-8286e070fcb4>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: fd9a9ceb-3b4e-4aaf-abe0-fb0da9e48784
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    almostThresholdSec: false
+    chimeAudio: false
+    chimeTrack: false
+    chimeVolume: false
+    coachClusterRoot: false
+    debugColliders: false
+    ghostRoot: false
+    ghostUI: false
+    progressUI: false
+    recipeCompleteUI: false
+    startPlaced: false
+    step2TimerSec: false
+    step3TimerSec: false
+    stepCardUI: false
+    stoveTimerUI: false
+    timerTimeScale: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - ghostUI: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      stepCardUI: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
+      progressUI: !<MappingBased.AssignableType_3> 00000000-0000-0000-0000-000000000000
+      stoveTimerUI: !<MappingBased.AssignableType_4> 00000000-0000-0000-0000-000000000000
+      recipeCompleteUI: !<MappingBased.AssignableType_5> 00000000-0000-0000-0000-000000000000
+      coachClusterRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      ghostRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      chimeAudio: !<reference.AudioComponent> 00000000-0000-0000-0000-000000000000
+      chimeTrack: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      almostThresholdSec: !<float> 10.000000
+      step2TimerSec: !<float> 60.000000
+      step3TimerSec: !<float> 30.000000
+      chimeVolume: 0.600000
+      startPlaced: false
+      timerTimeScale: !<float> 1.000000
+      debugColliders: false
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input AssignableType_1 ghostUI {"hint":"CounterCoachGhostUI on GhostOutlineRoot"}'
+    - '// @input AssignableType_2 stepCardUI {"hint":"CounterCoachStepCardUI on StepCardRoot"}'
+    - '// @input AssignableType_3 progressUI {"hint":"CounterCoachProgressUI on ProgressBarRoot"}'
+    - '// @input AssignableType_4 stoveTimerUI {"hint":"CounterCoachStoveTimerUI on StoveTimerRoot"}'
+    - '// @input AssignableType_5 recipeCompleteUI {"hint":"CounterCoachRecipeCompleteUI on RecipeCompleteRoot"}'
+    - '// @input SceneObject coachClusterRoot {"hint":"CoachCluster root (starts disabled, enabled on place)"}'
+    - '// @input SceneObject ghostRoot {"hint":"GhostOutlineRoot (starts enabled, disabled after place)"}'
+    - '// @input Component.AudioComponent chimeAudio {"hint":"Spatial AudioComponent on StoveTimerRoot"}'
+    - '// @input Asset.AudioTrackAsset chimeTrack {"hint":"Assets/GeneratedSFX/TimerChime.wav"}'
+    - '// @input float almostThresholdSec = 10 {"hint":"Seconds left when the timer turns chili red (ALMOST!)"}'
+    - '// @input float step2TimerSec = 60 {"hint":"Step 2 timer (pan heating), seconds"}'
+    - '// @input float step3TimerSec = 30 {"hint":"Step 3 timer (eggs setting), seconds"}'
+    - '// @input float chimeVolume = 0.6 {"widget":"slider", "min":0, "max":1, "step":0.05}'
+    - '// @input bool startPlaced {"hint":"Skip placement: start with the coach already placed (slice-4 fallback)"}'
+    - '// @input float timerTimeScale = 1 {"hint":"Debug: timer speed multiplier (LEAF fast runs)"}'
+    - '// @input bool debugColliders {"hint":"Debug: wireframe every collider under the coach roots"}'

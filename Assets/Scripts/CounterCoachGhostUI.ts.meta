@@ -1,0 +1,89 @@
+- !<AssetImportMetadata/231573ef-ce05-41bd-9913-9fa8ce822322>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 90ae6f96-a222-4725-bbae-3254d27968a6
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 90ae6f96-a222-4725-bbae-3254d27968a6
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 3193c1b9-9f0e-4907-a676-c47a641c2d21
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/3193c1b9-9f0e-4907-a676-c47a641c2d21>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 9937ae52-acb0-4ea6-8128-1fb400d6e848
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    accentColor: false
+    dashGapCm: false
+    dashLengthCm: false
+    dashThicknessCm: false
+    fadeSec: false
+    fontSub: false
+    fontTitle: false
+    hoverColor: false
+    leadLineCm: false
+    outlineColor: false
+    prompt: false
+    subPrompt: false
+    subSize: false
+    textColor: false
+    titleSize: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - prompt: PINCH TO PLACE YOUR COACH
+      subPrompt: "Look at your counter, then pinch."
+      outlineColor: !<Vec4> {x: 0.847000, y: 0.847000, z: 0.871000, w: 0.700000}
+      hoverColor: !<Vec4> {x: 0.980000, y: 0.980000, z: 0.980000, w: 1.000000}
+      accentColor: !<Vec4> {x: 1.000000, y: 0.624000, z: 0.110000, w: 1.000000}
+      textColor: !<Vec4> {x: 0.980000, y: 0.980000, z: 0.980000, w: 1.000000}
+      dashLengthCm: !<float> 0.000000
+      dashGapCm: !<float> 0.000000
+      dashThicknessCm: !<float> 0.000000
+      fadeSec: !<float> 0.000000
+      titleSize: !<float> 0.000000
+      subSize: !<float> 0.000000
+      leadLineCm: !<float> 0.000000
+      fontTitle: !<reference.Font> 00000000-0000-0000-0000-000000000000
+      fontSub: !<reference.Font> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input string prompt = "PINCH TO PLACE YOUR COACH" {"hint":"Main prompt (orange Silkscreen Bold)"}'
+    - '// @input string subPrompt = "Look at your counter, then pinch." {"hint":"Sub prompt (white Pixelify)"}'
+    - '// @input vec4 outlineColor = {0.847,0.847,0.871,0.7} {"hint":"Dashed outline color (light grey ~70%)", "widget":"color"}'
+    - '// @input vec4 hoverColor = {0.98,0.98,0.98,1} {"hint":"Dash color while hovered", "widget":"color"}'
+    - '// @input vec4 accentColor = {1,0.624,0.11,1} {"hint":"Accent (hand glyph, title, lead line, crosshair)", "widget":"color"}'
+    - '// @input vec4 textColor = {0.98,0.98,0.98,1} {"hint":"Sub prompt text color", "widget":"color"}'
+    - '// @input float dashLengthCm {"hint":"Dash length (cm)"}'
+    - '// @input float dashGapCm {"hint":"Gap between dashes (cm)"}'
+    - '// @input float dashThicknessCm {"hint":"Dash stroke thickness (cm)"}'
+    - '// @input float fadeSec {"hint":"Fade duration for show/hide (s)"}'
+    - '// @input float titleSize {"hint":"Title font size (Text.size units, not cm)"}'
+    - '// @input float subSize {"hint":"Sub prompt font size (Text.size units, not cm)"}'
+    - '// @input float leadLineCm {"hint":"Dotted lead line length below the outline (cm)"}'
+    - '// @input Asset.Font fontTitle {"hint":"Optional title font override (default Silkscreen Bold)"}'
+    - '// @input Asset.Font fontSub {"hint":"Optional sub prompt font override (default Pixelify Sans)"}'

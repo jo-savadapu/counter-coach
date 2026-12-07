@@ -1,0 +1,13 @@
+{
+  "step": "icon",
+  "status": "partial",
+  "errors": ["IconSelector('star') returned assetId df830da4-cfe2-4329-8670-48f64c870ba9 on 3 calls (incl. size 768) but never wrote Assets/Icons/star.png or its .meta; no file with that ID exists in the project (stale in-editor asset record)"],
+  "deviations": ["All icons imported white (#ffffff default), so the filenames have no suffix; apply orange/chili-red/lime as a tint at runtime via the Image material baseColor", "star: use a text glyph fallback (e.g. '*' or a pixel-font star character) on the Recipe Complete card; do not requireAsset ../Icons/star.png"],
+  "retries": 2,
+  "imported": [
+    {"name": "egg", "path": "Assets/Icons/egg.png", "bytes": 15889},
+    {"name": "favorite", "path": "Assets/Icons/favorite.png", "bytes": 13580},
+    {"name": "timer", "path": "Assets/Icons/timer.png", "bytes": 15747}
+  ],
+  "failed_icons": ["star"]
+}
