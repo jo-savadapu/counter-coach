@@ -34,11 +34,11 @@ import {VisibilityGroup} from "UIKit.lspkg/Scripts/Utility/VisibilityGroup"
 type TimerMode = "running" | "almost" | "done"
 
 const PANEL_W = 8.5
-const PANEL_H = 17
+const PANEL_H = 13.2 // matches the step card height (tops at +9, bottoms at -4.2)
 const PAD = 0.5
 const BORDER = 0.15
 const INNER_W = PANEL_W - 2 * PAD // 7.5 cm text boxes
-const INNER_H = PANEL_H - 2 * PAD // 16 cm column
+const INNER_H = PANEL_H - 2 * PAD // 12.2 cm column
 const TITLE_H = 1.4 // one line of Silkscreen Bold 34
 const READOUT_H = 3.3 // Press Start 2P 127: cap ~2.5 cm
 const STATUS_H = 1.4 // one line of Silkscreen Bold 32
@@ -58,7 +58,7 @@ const STATUS_SIZE = 32 // Silkscreen Bold cap ~0.5 cm; "EGGS SETTING" / "PINCH >
 const DEF_FADE = 0.3
 const DEF_PULSE_SCALE = 1.06
 const DEF_PULSE_PERIOD = 1.2
-const DEF_CELL = 0.3 // 15 x 0.3 = 4.5 cm dial
+const DEF_CELL = 0.25 // 15 x 0.25 = 3.75 cm dial (column: 1.4 + 3.75 + 3.3 + 1.4 = 9.85 + 3 gaps of ~0.78 = 12.2)
 
 type WedgeCell = {rect: RoundedRectangle; ang: number}
 
@@ -258,7 +258,7 @@ export class CounterCoachStoveTimerUI extends BaseScriptComponent {
     this.panel.blendMode = RoundedRectBlendMode.Normal
 
     // Content layer: centred Column[title, dial cell, readout row, status].
-    const cell = this.dialCell > 0 ? this.dialCell : DEF_CELL
+    const cell = DEF_CELL // code-authoritative: a stale serialized dialCell (0.3) would overflow the 13.2 cm panel
     const dialSize = GRID * cell
     const used = TITLE_H + dialSize + READOUT_H + STATUS_H
     const gap = Math.max(0, (INNER_H - used) / 3)

@@ -639,7 +639,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: -18.450001, y: 3.000000, z: 0.000000}
+    Position: {x: -18.450001, y: 2.400000, z: 0.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -745,11 +745,8 @@
     limeColor: true
     redColor: true
     textColor: true
-    panelFill: true
     outlineColor: true
     fadeSec: true
-    leadLineLength: true
-    leadLineGap: true
     hoverScale: true
     hoverBrighten: true
   ScriptTypesDefault:
@@ -760,11 +757,11 @@
       limeColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
       redColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
       textColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
-      panelFill: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      panelFill: !<Vec4> {x: 0.227500, y: 0.227500, z: 0.266700, w: 0.600000}
       outlineColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
       fadeSec: !<float> 0.000000
-      leadLineLength: !<float> 0.000000
-      leadLineGap: !<float> 0.000000
+      leadLineLength: 15.200000
+      leadLineGap: 0.600000
       hoverScale: !<float> 0.000000
       hoverBrighten: !<float> 0.000000
       fontStepText: !<reference.Font> e867a468-53ce-43ba-b086-7c0f0b89bb8a
@@ -1117,7 +1114,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: -136.000000, z: -82.000000}
+    Position: {x: 0.000000, y: -136.000000, z: -90.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 0.750000, y: 1.000000, z: 0.666700}
     HasSegmentScaleCompensation: false
@@ -1148,7 +1145,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 18.450001, y: 0.500000, z: 0.000000}
+    Position: {x: 18.450001, y: 2.400000, z: 0.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -1210,7 +1207,7 @@
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: -44.000000, z: -82.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 0.577800, y: 1.000000, z: 1.000000}
+    Scale: {x: 0.533300, y: 0.800000, z: 0.923100}
     HasSegmentScaleCompensation: false
   Children:
     - !<own> a0f7e5c3-3786-4207-89dd-3e7d013f88d0
@@ -1223,7 +1220,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 3.000000, z: -10.000000}
+    Position: {x: 0.000000, y: 3.000000, z: 4.200000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false

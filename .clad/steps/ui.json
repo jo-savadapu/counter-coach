@@ -4,16 +4,17 @@
   "status": "ok",
   "errors": [],
   "deviations": [
-    "RecipeComplete kept at 26x18: its content is 13.4 cm tall, which does not fit comfortably in a 12.2 cm inner card. It stays centred at the slot origin.",
-    "Text.letterSpacing scale measured live (10 units gave about 17 cm per char at size 60). The value 0.02 is extrapolated from that to about +5%; it is not captured directly.",
-    "The step card could not be captured after the change (preview resets to the ghost and there is no pinch tool). Line counts are computed from the calibrated advance 0.0117 x 1.05 cm per size unit."
+    "RecipeComplete kept at 26x18 (content 13.4 cm).",
+    "Progress/timer not captured after the change (preview resets to the ghost; no pinch tool). Fit is computed from the layout constants.",
+    "StoveTimer dialCell @input is now ignored (code-authoritative 0.25 cm cell) so a stale serialized 0.3 cannot overflow the panel."
   ],
-  "retries": 7,
+  "retries": 8,
   "files_changed": [
-    "Assets/Scripts/CounterCoachStepCardUI.ts"
+    "Assets/Scripts/CounterCoachProgressUI.ts",
+    "Assets/Scripts/CounterCoachStoveTimerUI.ts"
   ],
   "recompile_status": "succeeded",
-  "runtime_log": "Headless Preview refresh: no lens-script errors (one engine W SceneMaterialBatcher info line).",
+  "runtime_log": "Headless Preview refresh: no errors or warnings.",
   "root_sizes_cm": {
     "StepCardRoot": [
       26,
@@ -25,11 +26,11 @@
     ],
     "ProgressBarRoot": [
       8.5,
-      12
+      13.2
     ],
     "StoveTimerRoot": [
       8.5,
-      17
+      13.2
     ],
     "GhostOutlineRoot": [
       45.4,
@@ -49,12 +50,12 @@
     ],
     "ProgressBarRoot": [
       -18.45,
-      3,
+      2.4,
       0
     ],
     "StoveTimerRoot": [
       18.45,
-      0.5,
+      2.4,
       0
     ],
     "GhostOutlineRoot": "CoachCluster world pose, local (0,0,0); outline 45.4 x 19 centred on the footprint"
@@ -157,9 +158,8 @@
     }
   },
   "changes": [
-    "StepText: Pixelify SemiBold 60 (~0.9 cm cap), #FAFAFA, letterSpacing 0.02 (~+5%), lineSpacing 1.1, outline/dropshadow/background explicitly disabled, left-aligned, 1.5 cm side padding (22 cm box); balanced to 2 lines for every step.",
-    "StepCard height shrunk from 18 to 13.2 outer (inner card 12.2), fixed for every step, so there is no layout shift. Hint pill width 22 with 1.0 cm under the pill and a 1.0 cm gap above. Dots, hit area, canvas and lead line derive from OUTER_H, so the lead line now starts at y=-6.6-0.6.",
-    "RecipeComplete unchanged (26x18)."
+    "Progress: PANEL_H 12 -> 13.2; same SpaceBetween column with padding 0.55, so the extra 1.2 cm spreads evenly over the 4 gaps (~1.3 cm each). Text sizes unchanged.",
+    "StoveTimer: PANEL_H 17 -> 13.2; dial 4.5 -> 3.75 cm (cell 0.25). Column: title 1.4 + dial 3.75 + readout 3.3 + status 1.4 = 9.85 cm, 3 gaps of ~0.78 cm, inside 12.2 (pad 0.5). Text sizes unchanged (34 / 127 / 61 / 85 / 32)."
   ],
   "measured_live_cm": {
     "note": "Ghost capture after this pass (28.6 px/cm from the 45.4 cm outline). Cluster text not re-rendered: the recompile reset the preview to the ghost and this step cannot pinch.",

@@ -25,7 +25,7 @@ import {
 } from "./UIKitHelpers"
 
 const PANEL_W = 8.5
-const PANEL_H = 12
+const PANEL_H = 13.2 // matches the step card height (all three tops at +9, bottoms at -4.2)
 const OUTLINE_W = 0.15
 const DEFAULT_PADDING = 0.55
 const DEFAULT_BLOCK_H = 1.2
